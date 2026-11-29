@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DPA Software</title>
-    <script type="module" crossorigin src="./assets/index-DvJni16o.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Cn016mjN.css">
+    <script type="module" crossorigin src="./assets/index-sa2cpod2.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CwAiVeTN.css">
   </head>
   <body>
     <header class="appbar">
@@ -50,7 +50,7 @@
         </header>
         <nav class="as-tabs" role="tablist">
           <button data-astab="shell" class="active" title="Thickness, trimline height, and how the aligner is built">1 · Shell</button>
-          <button data-astab="design" title="The trimline (automatic, drawn by hand or by points), added material and cuts">2 · Trimline</button>
+          <button data-astab="design" title="The trimline (automatic, drawn by hand or by points), added material and cuts, separating the aligner, and springs, loops, arches, buttons, hooks and cutouts">2 · Design</button>
           <button data-astab="force" title="Thicker where a tooth is pushed, anchor teeth, pressure points">3 · Force</button>
           <button data-astab="appl" title="Cutouts, hooks, bite blocks, wings, a palatal plate, space maintainers">4 · Extras</button>
         </nav>
@@ -63,11 +63,11 @@
             <div class="as-row" title="How far past the gum line the aligner reaches (straight trimline: measured from the crowns, all the way round)"><span>Trimline height</span><span class="as-in"><input id="dpa-trim" type="number" min="0" max="6" step="0.25" value="2" /> mm</span></div>
             <details class="as-sub"><summary>More settings</summary>
               <div class="as-row" title="Space between the teeth and the inside of the aligner"><span>Offset</span><span class="as-in"><input id="dpa-offset" type="number" min="0" max="0.3" step="0.01" value="0.04" /> mm</span></div>
-              <div class="as-row" title="Fast build: pits and crevices of the model narrower than twice this are bridged, and the crease where a crown meets the gum is rounded to this radius, before the aligner is laid on it, as a lab blocks out a model. The crowns' own surfaces are not changed. 0 turns it off."><span>Block-out</span><span class="as-in"><input id="dpa-blockout" type="number" min="0" max="0.5" step="0.05" value="0.4" /> mm</span></div>
-              <div class="as-row" title="Where two neighbouring crowns come closer than this, the space between them is filled before the aligner is laid on the model: an aligner can only run into a space that narrow as a thin fin. Lower, and the aligner follows the teeth further in between them. 0 fills nothing."><span>Contact gap</span><span class="as-in"><input id="dpa-gap" type="number" min="0" max="1.5" step="0.1" value="0.4" /> mm</span></div>
+              <div class="as-row" title="Fast build: pits and crevices of the model narrower than twice this are bridged, and the crease where a crown meets the gum is rounded to this radius, before the aligner is laid on it, as a lab blocks out a model. The crowns' own surfaces are not changed. 0 turns it off."><span>Block-out</span><span class="as-in"><input id="dpa-blockout" type="number" min="0" max="0.5" step="0.05" value="0.1" /> mm</span></div>
+              <div class="as-row" title="Where two neighbouring crowns come closer than this, the space between them is filled before the aligner is laid on the model: an aligner can only run into a space that narrow as a thin fin. Lower, and the aligner follows the teeth further in between them. 0 fills nothing."><span>Contact gap</span><span class="as-in"><input id="dpa-gap" type="number" min="0" max="1.5" step="0.1" value="0.2" /> mm</span></div>
               <div class="as-row" title="Space over the gum, more than over the teeth, so the aligner does not press on the gum"><span>Gum offset</span><span class="as-in"><input id="dpa-gum-offset" type="number" min="0" max="0.5" step="0.01" value="0.1" /> mm</span></div>
               <div class="as-row" title="How far past the crowns the aligner reaches on the tongue / palate side (straight trimline)"><span>Lingual margin</span><span class="as-in"><input id="dpa-lingual" type="number" min="0.5" max="6" step="0.25" value="2" /> mm</span></div>
-              <div class="as-row" title="Tapered: the aligner built as one smooth surface, its wall thinning to a small round at the edge (takes longer). Round: a full round bead along the edge. Flat: the wall cut square along one smooth trim line. Chamfer: a 45-degree bevel."><span>Edge</span><span class="as-in"><select id="dpa-edge"><option value="tapered" selected>Tapered</option><option value="round">Round</option><option value="flat">Flat</option><option value="chamfer">Chamfer</option></select></span></div>
+              <div class="as-row" title="Tapered: the aligner built as one smooth surface, its wall kept whole to a rounded edge (takes longer). Round: a full round bead along the edge. Flat: the wall cut square along one smooth trim line. Chamfer: a 45-degree bevel."><span>Edge</span><span class="as-in"><select id="dpa-edge"><option value="tapered" selected>Tapered</option><option value="round">Round</option><option value="flat">Flat</option><option value="chamfer">Chamfer</option></select></span></div>
               <div class="as-row" title="Finer is smoother and slower"><span>Mesh</span><span class="as-in"><select id="dpa-res"><option value="0.25">Draft</option><option value="0.15" selected>Standard</option><option value="0.12">Fine</option><option value="0.1">Finest</option></select></span></div>
               <div class="as-row" title="Smooth: the finest surface, a larger file (about 40 MB at Standard). Smaller file: about half the size, a little less smooth."><span>Surface</span><span class="as-in"><select id="dpa-surface"><option value="smooth" selected>Smooth</option><option value="compact">Smaller file</option></select></span></div>
               <div class="as-row" title="The aligner's number, raised on the last molar, on whichever side has more room"><span>Number on aligner</span><span class="as-in"><select id="dpa-label"><option value="1" selected>On</option><option value="0">Off</option></select></span></div>
@@ -217,9 +217,10 @@
       <div id="made-list" class="float trim-stages made-list" hidden>
         <div class="ts-head"><h3>Aligners made</h3></div>
         <div class="ts-quick"><button id="ml-all" title="Tick every aligner made">All</button><button id="ml-none" title="Untick all">None</button></div>
+        <div class="ml-see" role="group" aria-label="Aligners shown on screen"><button data-mlsee="all" title="Show or hide every aligner on screen"><svg class="ic eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ic eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.5 6.6C3.7 8.5 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.5 4.5-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><span>All</span></button><button data-mlsee="upper" title="Show or hide the upper aligner"><svg class="ic eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ic eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.5 6.6C3.7 8.5 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.5 4.5-1.200"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><span>Upper</span></button><button data-mlsee="lower" title="Show or hide the lower aligner"><svg class="ic eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ic eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.5 6.6C3.7 8.5 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.5 4.5-1.200"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><span>Lower</span></button></div>
         <div id="ml-list" class="ts-list"></div>
         <button id="btn-dpa-export-selected" class="primary-inline" disabled title="The ticked aligners as STL files, as they were made (a ZIP when more than one)">Export selected</button>
-        <p class="muted small">Click a name to show that aligner. Tick the ones to export.</p>
+        <p class="muted small">Click a name to show that aligner. The eyes show or hide it: all of it, the upper or the lower. Tick the ones to export.</p>
       </div>
       <div id="trim-stages" class="float trim-stages" hidden>
         <div class="ts-head"><h3>Trimline on aligners</h3><select id="ts-arch" aria-label="Arch"></select></div>
@@ -438,6 +439,7 @@
             <button data-toolpanel="attachments" title="Attachments on every tooth, and the clinic's own shapes"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3c3-1.5 7-1.5 10 0 2 4 2 9 0 14-1 3-2.5 4-5 4s-4-1-5-4C5 12 5 7 7 3z"/><rect x="10" y="8" width="4" height="5" rx="1" fill="currentColor" stroke="none"/></svg><span>Attachments</span></button>
             <button data-toolpanel="contacts" title="Contacts &amp; IPR: Contacts between teeth, and where to strip (IPR)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16M20 4v16"/><path d="M8 12h8M8 12l3-3M8 12l3 3M16 12l-3-3M16 12l-3 3"/></svg><span>Contacts &amp; IPR</span></button>
             <button data-toolpanel="extract" title="Extraction: Take teeth out of the plan and add pontics"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4c2.5-1 5.5-1 8 0 1.5 4 1 8 0 11-.8 2-1.8 5-4 5s-3.2-3-4-5C7 12 6.5 8 8 4z"/><path d="M9.5 9l5 5M14.5 9l-5 5"/></svg><span>Extraction</span></button>
+            <button data-toolpanel="blockout" title="Between two teeth: block out the space under the aligner, or lay a bar on the aligner"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5c2-1 4-1 5 0v14c-1 1-3 1-5 0z"/><path d="M14 5c1-1 3-1 5 0v14c-2 1-4 1-5 0z"/><rect x="10" y="7" width="4" height="10" fill="currentColor" stroke="none"/></svg><span>Block out &amp; bar</span></button>
             <button data-toolpanel="aux" title="Elastics, buttons and cut-outs"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="12" r="3.5"/><circle cx="17" cy="12" r="3.5"/></svg><span>Elastics</span></button>
             <h6>Check</h6>
             <button data-toolpanel="review" title="Review: Checks on the plan before it is made"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><span>Review</span></button>
@@ -496,6 +498,21 @@
           <div id="bite-inputs" class="bite-grid"></div>
           <div class="row"><button id="btn-bite-reset">Reset bite shift</button></div>
           <p class="muted small">Opening turns about an estimated hinge axis (condyles about 60 mm behind and 35 mm above the arch centre), not a measured one.</p>
+        </section>
+
+        <section data-panel="blockout" hidden>
+          <h2>Between teeth <button class="close" data-close>✕</button></h2>
+          <div class="bo-arch bo-mode" role="group" aria-label="What to put between the teeth"><button data-bomode="block" class="active" title="Fill the space on the model, under the aligner">Block out</button><button data-bomode="bar" title="A bar on the outside of the aligner, from one tooth to the next">Bar on the aligner</button></div>
+          <p class="muted small" id="bo-help"></p>
+          <div id="bo-chart"></div>
+          <div class="bo-arch" role="group" aria-label="Arch"><button data-boarch="upper" class="active">Upper</button><button data-boarch="lower">Lower</button></div>
+          <div class="bo-range">From aligner <input id="bo-from" type="number" min="1" step="1" value="1" /> to aligner <input id="bo-to" type="number" min="1" step="1" placeholder="end" /></div>
+          <div id="bo-bar-opts" hidden>
+            <div class="bo-range" title="Which face of the aligner the bar lies on">Side <select id="bo-bar-side"><option value="lingual">Tongue / palate side</option><option value="buccal">Cheek side</option><option value="occlusal">Biting side</option></select></div>
+            <div class="bo-range" title="The round bar's diameter">Diameter <input id="bo-bar-width" type="number" min="0.8" max="5" step="0.1" value="2" /> mm</div>
+          </div>
+          <div id="bo-list"></div>
+          <div class="row"><button id="bo-remake" class="primary-inline" title="Opens Aligners and makes the aligner shown there again, with what is set here">Make the aligner with these</button></div>
         </section>
 
         <section data-panel="extract" hidden>
