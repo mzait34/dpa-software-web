@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DPA Software</title>
-    <script type="module" crossorigin src="./assets/index-BRCicbGt.js"></script>
+    <script type="module" crossorigin src="./assets/index-Dn47IMVM.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CwAiVeTN.css">
   </head>
   <body>
@@ -59,6 +59,7 @@
           <section data-aspane="shell">
             <div class="as-row" title="Fast: an aligner in about half a minute, on a 0.3 mm grid (a plain aligner; one with a plate, blocks or wires is made in full detail anyway). Full detail: the finest surface, a few minutes."><span>Build</span><span class="as-in"><select id="dpa-speed"><option value="fast" selected>Fast</option><option value="full">Full detail</option></select></span></div>
             <div class="as-row" title="Wall thickness of the aligner"><span>Thickness</span><span class="as-in"><input id="dpa-thick" type="number" min="0.3" max="1.5" step="0.05" value="0.5" /> mm</span></div>
+            <label class="as-check" title="Where two rules meet (a pushed face on an incisal edge, say) their additions add up. This stops the wall there at the thickness given, so no part of the aligner needs longer curing than the rest"><input id="dpa-cap-on" type="checkbox" checked /> Never thicker than <span class="as-in"><input id="dpa-cap" type="number" min="0.3" max="2" step="0.05" value="0.8" /> mm</span></label>
             <div class="as-row" title="Straight runs evenly from tooth to tooth; scalloped follows the gum"><span>Trimline</span><span class="as-in"><select id="dpa-trimtype"><option value="straight" selected>Straight</option><option value="scalloped">Scalloped</option></select></span></div>
             <div class="as-row" title="How far past the gum line the aligner reaches (straight trimline: measured from the crowns, all the way round)"><span>Trimline height</span><span class="as-in"><input id="dpa-trim" type="number" min="0" max="6" step="0.25" value="2" /> mm</span></div>
             <details class="as-sub"><summary>More settings</summary>
@@ -88,6 +89,7 @@
           <section data-aspane="force" hidden>
             <label class="as-check" title="Thicker on the face each movement is pushed on"><input id="dpa-smart" type="checkbox" checked /> Thicker where it pushes <span class="as-in"><input id="dpa-push" type="number" min="0" max="0.6" step="0.05" value="0.25" /> mm</span></label>
             <label class="as-check" title="A still tooth next to a moving one"><input id="dpa-anchor-on" type="checkbox" checked /> Thicker over anchor teeth <span class="as-in"><input id="dpa-anchor" type="number" min="0" max="0.6" step="0.05" value="0.15" /> mm</span></label>
+            <label class="as-check" title="An aligner cracks along the incisal edges of the front teeth and over the biting surfaces of the second premolars and second molars: the wall is made thicker there"><input id="dpa-fracture-on" type="checkbox" checked /> Avoid fracture: incisal edges, 5s and 7s <span class="as-in"><input id="dpa-fracture" type="number" min="0" max="0.5" step="0.05" value="0.15" /> mm</span></label>
             <label class="as-check" title="Two points press the faces that turn a rotating tooth"><input id="dpa-press" type="checkbox" checked /> Pressure points, depth <span class="as-in"><input id="dpa-press-depth" type="number" min="0.05" max="0.6" step="0.05" value="0.3" /> mm</span></label>
             <details class="as-sub"><summary>Pressure point options</summary>
               <div class="as-row as-indent" title="Only on teeth turning at least this much on the aligner"><span>…on rotations from</span><span class="as-in"><input id="dpa-press-min" type="number" min="0" max="5" step="0.1" value="0.2" /> °</span></div>
@@ -100,6 +102,7 @@
               <span><i style="background:linear-gradient(90deg,#ffd34d,#ff7a1a,#d8343d)"></i>Pushed face</span>
               <span><i style="background:#3fb37f"></i>Anchor</span>
               <span><i style="background:#8e5bd8"></i>Pressure point</span>
+              <span><i style="background:#1b2a4a"></i>Avoid fracture (+<b id="dpa-fracture-legend">0.15</b> mm)</span>
             </div>
           </section>
 
@@ -517,7 +520,7 @@
 
         <section data-panel="extract" hidden>
           <h2>Extraction &amp; pontics <button class="close" data-close>✕</button></h2>
-          <p class="muted small">Click a tooth to extract it (click again to restore). <b>P</b> puts a pontic in an empty place between two teeth: a tooth-shaped filler for the aligner, mirrored from the other side, that narrows as the space closes.</p>
+          <p class="muted small">Click a tooth to extract it (click again to restore). <b>P</b> puts a pontic in an empty place between two teeth: a tooth-shaped filler for the aligner, shaped from the same tooth on the other side (or the nearest tooth like it), that narrows as the space closes.</p>
           <div id="extract-chart"></div>
         </section>
 
