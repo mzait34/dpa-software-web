@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DPA Software</title>
-    <script type="module" crossorigin src="./assets/index-qDOIazUP.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-C_J71L5U.css">
+    <script type="module" crossorigin src="./assets/index-DwVkZZV4.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-4p-jehvf.css">
   </head>
   <body>
     <header class="appbar">
@@ -48,20 +48,31 @@
           <h2>Aligners</h2>
           <button class="close" id="aligner-close" aria-label="Close">✕</button>
         </header>
+          <div class="as-target">
+            <span class="as-in"><span class="muted small">Aligner</span> <button id="dpa-prev" class="step" title="The aligner before (or click it on the timeline)">‹</button><input id="dpa-stage" type="number" min="1" step="1" value="1" /><button id="dpa-next" class="step" title="The aligner after (or click it on the timeline)">›</button> <span id="dpa-of" class="muted small"></span></span>
+            <span class="as-archseg" role="group" aria-label="Arch"><button data-dparch="both">Both</button><button data-dparch="upper">Upper</button><button data-dparch="lower">Lower</button></span><span class="as-in as-archsel"><select id="dpa-arch"><option value="both">Both</option><option value="upper">Upper</option><option value="lower">Lower</option></select></span>
+          </div>
         <nav class="as-tabs" role="tablist">
-          <button data-astab="shell" class="active" title="Thickness, trimline height, and how the aligner is built">1 · Shell</button>
-          <button data-astab="design" title="The trimline (automatic, drawn by hand or by points), added material and cuts, separating the aligner, and springs, loops, arches, buttons, hooks and cutouts">2 · Design</button>
-          <button data-astab="force" title="Thicker where a tooth is pushed, anchor teeth, pressure points">3 · Force</button>
-          <button data-astab="appl" title="Cutouts, hooks, bite blocks, wings, a palatal plate, space maintainers">4 · Extras</button>
+          <button data-astab="shell" class="active" title="Thickness, trimline height, and how the aligner is built">Basics</button>
+          <button data-astab="design" title="The trimline (automatic, drawn by hand or by points), added material and cuts, separating the aligner, and springs, loops, arches, buttons, hooks and cutouts">Edit</button>
+          <button data-astab="force" title="Thicker where a tooth is pushed, anchor teeth, pressure points">Force</button>
+          <button data-astab="appl" title="Cutouts, hooks, bite blocks, wings, a palatal plate, space maintainers">Add-ons</button>
+          <button data-astab="result" id="dpa-tab-result" title="The aligner on screen: its checks, saving it, adjusting its trimline">Result</button>
         </nav>
         <div class="as-body">
 
           <section data-aspane="shell">
-            <div class="as-row" title="Fast: an aligner in about half a minute, on a 0.3 mm grid (a plain aligner; one with a plate, blocks or wires is made in full detail anyway). Full detail: the finest surface, a few minutes."><span>Build</span><span class="as-in"><select id="dpa-speed"><option value="fast" selected>Fast</option><option value="full">Full detail</option></select></span></div>
+            <div class="as-card"><h4>Wall <span>thickness of the aligner</span></h4>
             <div class="as-row" title="Wall thickness of the aligner"><span>Thickness</span><span class="as-in"><input id="dpa-thick" type="number" min="0.3" max="1.5" step="0.05" value="0.5" /> mm</span></div>
             <label class="as-check" title="Where two rules meet (a pushed face on an incisal edge, say) their additions add up. This stops the wall there at the thickness given, so no part of the aligner needs longer curing than the rest"><input id="dpa-cap-on" type="checkbox" checked /> Never thicker than <span class="as-in"><input id="dpa-cap" type="number" min="0.3" max="2" step="0.05" value="0.8" /> mm</span></label>
+            </div>
+            <div class="as-card"><h4>Edge <span>where the aligner ends</span></h4>
             <div class="as-row" title="Straight runs evenly from tooth to tooth; scalloped follows the gum"><span>Trimline</span><span class="as-in"><select id="dpa-trimtype"><option value="straight" selected>Straight</option><option value="scalloped">Scalloped</option></select></span></div>
             <div class="as-row" title="How far past the gum line the aligner reaches (straight trimline: measured from the crowns, all the way round)"><span>Trimline height</span><span class="as-in"><input id="dpa-trim" type="number" min="0" max="6" step="0.25" value="2" /> mm</span></div>
+            </div>
+            <div class="as-card"><h4>Quality <span>speed against finish</span></h4>
+            <div class="as-row" title="Fast: an aligner in about half a minute, on a 0.3 mm grid (a plain aligner; one with a plate, blocks or wires is made in full detail anyway). Full detail: the finest surface, a few minutes."><span>Build</span><span class="as-in"><select id="dpa-speed"><option value="fast" selected>Fast</option><option value="full">Full detail</option></select></span></div>
+            </div>
             <details class="as-sub"><summary>More settings</summary>
               <div class="as-row" title="Space between the teeth and the inside of the aligner"><span>Offset</span><span class="as-in"><input id="dpa-offset" type="number" min="0" max="0.3" step="0.01" value="0.04" /> mm</span></div>
               <div class="as-row" title="Fast build: pits and crevices of the model narrower than twice this are bridged, and the crease where a crown meets the gum is rounded to this radius, before the aligner is laid on it, as a lab blocks out a model. The crowns' own surfaces are not changed. 0 turns it off."><span>Block-out</span><span class="as-in"><input id="dpa-blockout" type="number" min="0" max="0.5" step="0.05" value="0.1" /> mm</span></div>
@@ -87,15 +98,20 @@
           </section>
 
           <section data-aspane="force" hidden>
+            <div class="as-card"><h4>Thicker where it works</h4>
             <label class="as-check" title="Thicker on the face each movement is pushed on"><input id="dpa-smart" type="checkbox" checked /> Thicker where it pushes <span class="as-in"><input id="dpa-push" type="number" min="0" max="0.6" step="0.05" value="0.25" /> mm</span></label>
             <label class="as-check" title="A still tooth next to a moving one"><input id="dpa-anchor-on" type="checkbox" checked /> Thicker over anchor teeth <span class="as-in"><input id="dpa-anchor" type="number" min="0" max="0.6" step="0.05" value="0.15" /> mm</span></label>
             <label class="as-check" title="An aligner cracks along the incisal edges of the front teeth and over the biting surfaces of the second premolars and second molars: the wall is made thicker there"><input id="dpa-fracture-on" type="checkbox" checked /> Avoid fracture: incisal edges, 5s and 7s <span class="as-in"><input id="dpa-fracture" type="number" min="0" max="0.5" step="0.05" value="0.15" /> mm</span></label>
+            </div>
+            <div class="as-card"><h4>Pressure points <span>on teeth that rotate</span></h4>
             <label class="as-check" title="Two points press the faces that turn a rotating tooth"><input id="dpa-press" type="checkbox" checked /> Pressure points, depth <span class="as-in"><input id="dpa-press-depth" type="number" min="0.05" max="0.6" step="0.05" value="0.3" /> mm</span></label>
             <details class="as-sub"><summary>Pressure point options</summary>
               <div class="as-row as-indent" title="Only on teeth turning at least this much on the aligner"><span>…on rotations from</span><span class="as-in"><input id="dpa-press-min" type="number" min="0" max="5" step="0.1" value="0.2" /> °</span></div>
               <label class="as-check" title="Click a tooth to put a pressure point there; Alt+click removes the nearest"><input id="dpa-pick-press" type="checkbox" /> Place pressure points by click</label>
               <p class="as-note" id="dpa-picked"></p>
             </details>
+            </div>
+            <div class="as-card"><h4>Colours on the preview</h4>
             <label class="as-check"><input id="dpa-colour" type="checkbox" checked /> Colour the preview by thickness</label>
             <div class="dpa-legend">
               <span><i style="background:#bfe3ff"></i>Base</span>
@@ -103,6 +119,7 @@
               <span><i style="background:#3fb37f"></i>Anchor</span>
               <span><i style="background:#8e5bd8"></i>Pressure point</span>
               <span><i style="background:#1b2a4a"></i>Avoid fracture (+<b id="dpa-fracture-legend">0.15</b> mm)</span>
+            </div>
             </div>
           </section>
 
@@ -113,13 +130,13 @@
               <button id="btn-dpa-trim-draw" title="Press and draw along the model: the stretch you draw replaces the green line there">Draw by hand</button>
               <button data-feature="trim" title="Click point after point where the edge should run, then Done">Click points</button>
             </div>
-            <ul class="as-howto muted small">
+            <details class="as-help"><summary>How to edit the line</summary><ul class="as-howto muted small">
               <li><b>Add a point:</b> click on the green line, between two points (keep pressing to drag it).</li>
               <li><b>Move a point:</b> drag it.</li>
               <li><b>Remove a point:</b> double-click it.</li>
               <li><b>Undo / Redo:</b> the buttons at the top, or Ctrl+Z / Ctrl+Shift+Z.</li>
               <li>Which aligners it is on: the list on the right.</li>
-            </ul>
+            </ul></details>
             <h3 class="as-h">2 · Shape <span class="as-hint">one click on the model</span></h3>
             <div class="as-tools">
               <button data-feature="pad" title="One click: material added there, outward only (to thicken a place or reach further over the gum)">Add material</button>
@@ -155,9 +172,15 @@
           </section>
 
           <section data-aspane="appl" hidden>
-            <label class="as-check" title="Round cutouts round the plan's bonded buttons"><input id="dpa-cutouts" type="checkbox" checked /> Button cutouts (from the plan)</label>
+            <div class="as-card"><h4>Buttons and elastics <span>from the plan</span></h4>
+            <label class="as-check" title="The aligner is opened round the plan's bonded buttons"><input id="dpa-cutouts" type="checkbox" checked /> Button cutouts (from the plan)</label>
+            <div class="as-row" title="Edge swept over the button: the aligner's edge rises in a smooth curve over the button and comes down again, the aligner left whole above it. Round hole: a closed ring round the button."><span>Cutout shape</span><span class="as-in"><select id="dpa-cutout-shape"><option value="open" selected>Edge swept over the button</option><option value="hole">Round hole</option></select></span></div>
+            <div class="as-row" title="Half the width of the opening, mm"><span>Cutout radius</span><span class="as-in"><input id="dpa-cutout-r" type="number" min="1" max="5" step="0.1" value="2.5" /> mm</span></div>
             <label class="as-check" title="Where an elastic is on a tooth with no button"><input id="dpa-hooks" type="checkbox" checked /> Precision hooks for elastics</label>
+            </div>
+            <div class="as-card"><h4>Missing teeth</h4>
             <label class="as-check" title="A tooth in the aligner where one is missing"><input id="dpa-pontics" type="checkbox" checked /> Pontics</label>
+            </div>
             <details class="as-sub"><summary>Bite: blocks, wings, bite plane</summary>
             <div class="as-row" title="Bite blocks on these teeth"><span>Bite blocks on</span><span class="as-in"><input id="dpa-blocks" type="text" placeholder="16, 26" /></span></div>
             <div class="as-row" title="Height above the cusps"><span>…height</span><span class="as-in"><input id="dpa-block-h" type="number" min="0.5" max="8" step="0.5" value="2" /> mm</span></div>
@@ -179,27 +202,9 @@
           </section>
         </div>
 
-        <footer class="as-foot">
-          <div class="as-row">
-            <span class="as-in"><span class="muted small">Aligner</span> <button id="dpa-prev" class="step" title="The aligner before (or click it on the timeline)">‹</button><input id="dpa-stage" type="number" min="1" step="1" value="1" /><button id="dpa-next" class="step" title="The aligner after (or click it on the timeline)">›</button> <span id="dpa-of" class="muted small"></span></span>
-            <span class="as-in"><select id="dpa-arch"><option value="both">Both</option><option value="upper">Upper</option><option value="lower">Lower</option></select></span>
-          </div>
-          <div class="as-actions">
-            <button id="btn-dpa-preview" class="primary-inline" title="Make the aligner chosen above and show it on the model">Make this aligner</button>
-            <button id="btn-dpa-make-all" title="Make every aligner of this arch at once, to look through and edit">Make all</button>
-            <button id="btn-dpa-export" title="Every aligner as STL, in a ZIP, with a quality report">Export all</button>
-          </div>
-          <div id="dpa-pending" class="dpa-pending" hidden>
-            <span id="dpa-pending-text"></span>
-            <div class="row"><button id="btn-dpa-apply-this" class="primary-inline">Apply to this aligner</button><button id="btn-dpa-apply-all">Apply to all</button><button id="btn-dpa-discard" title="Put the edits back as they were">Discard</button></div>
-          </div>
-          <div id="dpa-made" class="dpa-made" hidden></div>
+        <div class="as-result-pane" data-aspane="result" hidden>
+          <p id="dpa-noresult" class="muted">No aligner on screen yet. Choose the aligner below and press Make this aligner; its checks and the buttons to save or adjust it come here.</p>
           <div id="dpa-result" class="dpa-result" hidden>
-            <div class="seg" role="group" aria-label="What to show">
-              <button data-dpaview="both" class="active" title="The aligner over the model">Aligner + model</button>
-              <button data-dpaview="aligner" title="The aligner alone">Aligner only</button>
-              <button data-dpaview="model" title="The model alone (the aligner is kept, only hidden)">Model only</button>
-            </div>
             <ul id="dpa-summary" class="dpa-summary"></ul>
             <div class="row"><button id="btn-dpa-save-one" class="primary-inline" title="The aligner on screen, as STL, ready for the printer">Save this aligner (STL)</button><button id="btn-dpa-edit" title="Add material, cut, or draw the trimline by points">Edit this aligner…</button></div>
             <div class="dpa-adjust">
@@ -213,6 +218,26 @@
               <div class="as-checks" id="dpa-checks"></div>
               <table id="dpa-quality" class="dpa-quality"></table>
             </details>
+          </div>
+        </div>
+
+        <footer class="as-foot">
+          <div class="as-actions">
+            <button id="btn-dpa-preview" class="primary-inline" title="Make the aligner chosen above and show it on the model">Make this aligner</button>
+            <button id="btn-dpa-make-all" title="Make every aligner of this arch at once, to look through and edit">Make all</button>
+            <button id="btn-dpa-export" title="Every aligner as STL, in a ZIP, with a quality report">Export all</button>
+          </div>
+          <div id="dpa-pending" class="dpa-pending" hidden>
+            <span id="dpa-pending-text"></span>
+            <div class="row"><button id="btn-dpa-apply-this" class="primary-inline">Apply to this aligner</button><button id="btn-dpa-apply-all">Apply to all</button><button id="btn-dpa-discard" title="Put the edits back as they were">Discard</button></div>
+          </div>
+          <div id="dpa-made" class="dpa-made" hidden></div>
+          <div id="dpa-viewseg" hidden>
+            <div class="seg" role="group" aria-label="What to show">
+              <button data-dpaview="both" class="active" title="The aligner over the model">Aligner + model</button>
+              <button data-dpaview="aligner" title="The aligner alone">Aligner only</button>
+              <button data-dpaview="model" title="The model alone (the aligner is kept, only hidden)">Model only</button>
+            </div>
           </div>
         </footer>
       </div>
@@ -979,6 +1004,13 @@
         <div id="preflight" class="preflight"></div>
         <section class="ex-sec">
           <h3>Models for printing</h3>
+          <div class="row exp-range" title="Which stages' models go into the ZIP">
+            <label class="check"><input type="radio" name="exp-range" value="all" checked /> All stages</label>
+            <label class="check"><input type="radio" name="exp-range" value="range" /> Only stages</label>
+            <input id="exp-from" type="number" min="0" step="1" value="0" aria-label="First stage" /> <span class="muted">to</span>
+            <input id="exp-to" type="number" min="0" step="1" value="0" aria-label="Last stage" />
+            <span class="muted small" id="exp-count"></span>
+          </div>
           <div class="row">
             <button id="btn-export-all" class="primary-inline">All stages (ZIP)</button>
             <button id="btn-export-current">Current stage STL</button>
