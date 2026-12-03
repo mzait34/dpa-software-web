@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DPA Software</title>
-    <script type="module" crossorigin src="./assets/index-DwVkZZV4.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-4p-jehvf.css">
+    <script type="module" crossorigin src="./assets/index-4HkysFqv.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DE85CBN-.css">
   </head>
   <body>
     <header class="appbar">
@@ -46,6 +46,13 @@
       <div id="aligner-studio" class="float aligner-studio" hidden>
         <header class="as-head">
           <h2>Aligners</h2>
+          <div id="dpa-viewseg" hidden>
+            <div class="seg" role="group" aria-label="What to show">
+              <button data-dpaview="both" class="active" title="The aligner over the model">On model</button>
+              <button data-dpaview="aligner" title="The aligner alone">Aligner</button>
+              <button data-dpaview="model" title="The model alone (the aligner is kept, only hidden)">Model</button>
+            </div>
+          </div>
           <button class="close" id="aligner-close" aria-label="Close">✕</button>
         </header>
           <div class="as-target">
@@ -53,13 +60,13 @@
             <span class="as-archseg" role="group" aria-label="Arch"><button data-dparch="both">Both</button><button data-dparch="upper">Upper</button><button data-dparch="lower">Lower</button></span><span class="as-in as-archsel"><select id="dpa-arch"><option value="both">Both</option><option value="upper">Upper</option><option value="lower">Lower</option></select></span>
           </div>
         <nav class="as-tabs" role="tablist">
-          <button data-astab="shell" class="active" title="Thickness, trimline height, and how the aligner is built">Basics</button>
-          <button data-astab="design" title="The trimline (automatic, drawn by hand or by points), added material and cuts, separating the aligner, and springs, loops, arches, buttons, hooks and cutouts">Edit</button>
-          <button data-astab="force" title="Thicker where a tooth is pushed, anchor teeth, pressure points">Force</button>
-          <button data-astab="appl" title="Cutouts, hooks, bite blocks, wings, a palatal plate, space maintainers">Add-ons</button>
-          <button data-astab="result" id="dpa-tab-result" title="The aligner on screen: its checks, saving it, adjusting its trimline">Result</button>
+          <button data-astab="shell" class="active" title="Thickness, where the edge is, and how the aligner is built"><i>1</i>Aligner</button>
+          <button data-astab="design" title="The aligner's edge: automatic, drawn by hand or by points"><i>2</i>Trimline</button>
+          <button data-astab="add" title="Everything put on the aligner: cutouts, buttons and hooks, bite blocks, springs, extra thickness"><i>3</i>Add</button>
+          <button data-astab="result" id="dpa-tab-result" title="The aligner on screen: its checks, saving it, adjusting its trimline"><i>4</i>Result</button>
         </nav>
         <div class="as-body">
+          <div class="as-drawing" id="dpa-drawing" hidden><span id="dpa-draw-hint"></span><button id="dpa-draw-done" class="primary-inline">Done</button><button id="dpa-draw-cancel">Cancel</button></div>
 
           <section data-aspane="shell">
             <div class="as-card"><h4>Wall <span>thickness of the aligner</span></h4>
@@ -73,7 +80,8 @@
             <div class="as-card"><h4>Quality <span>speed against finish</span></h4>
             <div class="as-row" title="Fast: an aligner in about half a minute, on a 0.3 mm grid (a plain aligner; one with a plate, blocks or wires is made in full detail anyway). Full detail: the finest surface, a few minutes."><span>Build</span><span class="as-in"><select id="dpa-speed"><option value="fast" selected>Fast</option><option value="full">Full detail</option></select></span></div>
             </div>
-            <details class="as-sub"><summary>More settings</summary>
+            <p class="as-label">Advanced</p>
+            <details class="as-sub"><summary>Fit, edge and mesh</summary>
               <div class="as-row" title="Space between the teeth and the inside of the aligner"><span>Offset</span><span class="as-in"><input id="dpa-offset" type="number" min="0" max="0.3" step="0.01" value="0.04" /> mm</span></div>
               <div class="as-row" title="Fast build: pits and crevices of the model narrower than twice this are bridged, and the crease where a crown meets the gum is rounded to this radius, before the aligner is laid on it, as a lab blocks out a model. The crowns' own surfaces are not changed. 0 turns it off."><span>Block-out</span><span class="as-in"><input id="dpa-blockout" type="number" min="0" max="0.5" step="0.05" value="0.1" /> mm</span></div>
               <div class="as-row" title="Where two neighbouring crowns come closer than this, the space between them is filled before the aligner is laid on the model: an aligner can only run into a space that narrow as a thin fin. Lower, and the aligner follows the teeth further in between them. 0 fills nothing."><span>Contact gap</span><span class="as-in"><input id="dpa-gap" type="number" min="0" max="1.5" step="0.1" value="0.2" /> mm</span></div>
@@ -96,35 +104,10 @@
               <div class="as-row" title="Extra thickness over whole teeth, e.g. 16:0.2"><span>Extra thickness</span><span class="as-in"><input id="dpa-thick-teeth" type="text" placeholder="16:0.2" /></span></div>
             </details>
           </section>
-
-          <section data-aspane="force" hidden>
-            <div class="as-card"><h4>Thicker where it works</h4>
-            <label class="as-check" title="Thicker on the face each movement is pushed on"><input id="dpa-smart" type="checkbox" checked /> Thicker where it pushes <span class="as-in"><input id="dpa-push" type="number" min="0" max="0.6" step="0.05" value="0.25" /> mm</span></label>
-            <label class="as-check" title="A still tooth next to a moving one"><input id="dpa-anchor-on" type="checkbox" checked /> Thicker over anchor teeth <span class="as-in"><input id="dpa-anchor" type="number" min="0" max="0.6" step="0.05" value="0.15" /> mm</span></label>
-            <label class="as-check" title="An aligner cracks along the incisal edges of the front teeth and over the biting surfaces of the second premolars and second molars: the wall is made thicker there"><input id="dpa-fracture-on" type="checkbox" checked /> Avoid fracture: incisal edges, 5s and 7s <span class="as-in"><input id="dpa-fracture" type="number" min="0" max="0.5" step="0.05" value="0.15" /> mm</span></label>
-            </div>
-            <div class="as-card"><h4>Pressure points <span>on teeth that rotate</span></h4>
-            <label class="as-check" title="Two points press the faces that turn a rotating tooth"><input id="dpa-press" type="checkbox" checked /> Pressure points, depth <span class="as-in"><input id="dpa-press-depth" type="number" min="0.05" max="0.6" step="0.05" value="0.3" /> mm</span></label>
-            <details class="as-sub"><summary>Pressure point options</summary>
-              <div class="as-row as-indent" title="Only on teeth turning at least this much on the aligner"><span>…on rotations from</span><span class="as-in"><input id="dpa-press-min" type="number" min="0" max="5" step="0.1" value="0.2" /> °</span></div>
-              <label class="as-check" title="Click a tooth to put a pressure point there; Alt+click removes the nearest"><input id="dpa-pick-press" type="checkbox" /> Place pressure points by click</label>
-              <p class="as-note" id="dpa-picked"></p>
-            </details>
-            </div>
-            <div class="as-card"><h4>Colours on the preview</h4>
-            <label class="as-check"><input id="dpa-colour" type="checkbox" checked /> Colour the preview by thickness</label>
-            <div class="dpa-legend">
-              <span><i style="background:#bfe3ff"></i>Base</span>
-              <span><i style="background:linear-gradient(90deg,#ffd34d,#ff7a1a,#d8343d)"></i>Pushed face</span>
-              <span><i style="background:#3fb37f"></i>Anchor</span>
-              <span><i style="background:#8e5bd8"></i>Pressure point</span>
-              <span><i style="background:#1b2a4a"></i>Avoid fracture (+<b id="dpa-fracture-legend">0.15</b> mm)</span>
-            </div>
-            </div>
           </section>
 
           <section data-aspane="design" hidden>
-            <h3 class="as-h" id="dpa-edit-tools">1 · Trimline <span class="as-hint">the aligner's edge</span></h3>
+            <h3 class="as-h" id="dpa-edit-tools">How to set it <span class="as-hint">on the model, as a green line</span></h3>
             <div class="as-tools">
               <button id="btn-dpa-trimline" title="Puts the trimline on the model as a green line, cheek and tongue side, with a point at each tooth (from what it learned of your corrections)">Automatic</button>
               <button id="btn-dpa-trim-draw" title="Press and draw along the model: the stretch you draw replaces the green line there">Draw by hand</button>
@@ -137,73 +120,137 @@
               <li><b>Undo / Redo:</b> the buttons at the top, or Ctrl+Z / Ctrl+Shift+Z.</li>
               <li>Which aligners it is on: the list on the right.</li>
             </ul></details>
-            <h3 class="as-h">2 · Shape <span class="as-hint">one click on the model</span></h3>
-            <div class="as-tools">
-              <button data-feature="pad" title="One click: material added there, outward only (to thicken a place or reach further over the gum)">Add material</button>
-              <button data-feature="cut" title="One click: a round piece cut away there (a notch in the edge, or a hole)">Cut</button>
-            </div>
-            <p class="muted small">Each edit is on every aligner from the one it was made on, to the end; in the list below, set its first and last aligner to keep it to one aligner or some of them.</p>
-            <h3 class="as-h">Separate</h3>
-            <div class="as-row"><button data-feature="tpl-split" title="Click two neighbouring teeth">Separate…</button><span class="as-in"><input id="dpa-splits" type="text" placeholder="13/14, 23/24" title="Teeth to cut between" /></span></div>
-            <div class="as-row" title="Open space between the parts"><span>Gap</span><span class="as-in"><input id="dpa-seg-gap" type="number" min="0.2" max="3" step="0.1" value="0.6" /> mm</span></div>
-            <details class="as-sub"><summary>Caps by hand</summary>
-              <div class="as-row" title="e.g. 13 | 14-17 | 23; teeth in none are left uncovered"><span>Caps</span><span class="as-in"><input id="dpa-segments" type="text" placeholder="13 | 14-17 | 23" /></span></div>
-            </details>
-            <h3 class="as-h">Ready-made <span class="as-hint">click the teeth, then drag handles</span></h3>
-            <div class="as-tools">
-              <button data-feature="tpl-loop" title="U loop toward the gum between two teeth">Closing loop</button>
-              <button data-feature="tpl-coil" title="Zigzag spring between two teeth">Coil spring</button>
-              <button data-feature="tpl-tpa" title="From molar to molar over the palate">TPA</button>
-              <button data-feature="tpl-lingual" title="Along the lingual between two molars">Lingual arch</button>
-              <button data-feature="tpl-arm" title="Arm toward the gum with a hook">Power arm</button>
-            </div>
-            <div class="as-row" title="Radius of new springs, loops and arches"><span>Wire thickness</span><span class="as-in"><input id="dpa-wire-r" type="number" min="0.3" max="1.5" step="0.05" value="0.7" /> mm</span></div>
-            <h3 class="as-h">Draw <span class="as-hint">click on the model</span></h3>
-            <div class="as-tools">
-              <button data-feature="cutout" title="Click round the area to open, then Done">Cutout</button>
-              <button data-feature="wire" title="Click the points, then Done">Wire</button>
-              <button data-feature="slot" title="Two clicks">Slot</button>
-              <button data-feature="button" title="One click">Button</button>
-              <button data-feature="hook" title="One click">Hook</button>
-            </div>
-            <div class="as-drawing" id="dpa-drawing" hidden><span id="dpa-draw-hint"></span><button id="dpa-draw-done" class="primary-inline">Done</button><button id="dpa-draw-cancel">Cancel</button></div>
-            <h3 class="as-h">On this case <button id="dpa-undo" class="as-mini" title="Undo the last change to the drawings (Ctrl+Z)">↶ Undo</button></h3>
-            <div id="dpa-feature-list"></div>
+            <p class="muted small">The height and the kind of edge (straight or scalloped) are under Aligner.</p>
           </section>
 
-          <section data-aspane="appl" hidden>
-            <div class="as-card"><h4>Buttons and elastics <span>from the plan</span></h4>
-            <label class="as-check" title="The aligner is opened round the plan's bonded buttons"><input id="dpa-cutouts" type="checkbox" checked /> Button cutouts (from the plan)</label>
-            <div class="as-row" title="Edge swept over the button: the aligner's edge rises in a smooth curve over the button and comes down again, the aligner left whole above it. Round hole: a closed ring round the button."><span>Cutout shape</span><span class="as-in"><select id="dpa-cutout-shape"><option value="open" selected>Edge swept over the button</option><option value="hole">Round hole</option></select></span></div>
-            <div class="as-row" title="Half the width of the opening, mm"><span>Cutout radius</span><span class="as-in"><input id="dpa-cutout-r" type="number" min="1" max="5" step="0.1" value="2.5" /> mm</span></div>
-            <label class="as-check" title="Where an elastic is on a tooth with no button"><input id="dpa-hooks" type="checkbox" checked /> Precision hooks for elastics</label>
-            </div>
-            <div class="as-card"><h4>Missing teeth</h4>
-            <label class="as-check" title="A tooth in the aligner where one is missing"><input id="dpa-pontics" type="checkbox" checked /> Pontics</label>
-            </div>
-            <details class="as-sub"><summary>Bite: blocks, wings, bite plane</summary>
-            <div class="as-row" title="Bite blocks on these teeth"><span>Bite blocks on</span><span class="as-in"><input id="dpa-blocks" type="text" placeholder="16, 26" /></span></div>
-            <div class="as-row" title="Height above the cusps"><span>…height</span><span class="as-in"><input id="dpa-block-h" type="number" min="0.5" max="8" step="0.5" value="2" /> mm</span></div>
-            <label class="as-check" title="Twin block: upper facing mesially, lower distally"><input id="dpa-incline" type="checkbox" /> Inclined plane <span class="as-in"><input id="dpa-incline-deg" type="number" min="30" max="90" step="5" value="70" /> °</span></label>
-            <div class="as-row" title="Mandibular advancement wings on these teeth"><span>Wings on</span><span class="as-in"><input id="dpa-wings" type="text" placeholder="14, 24, 36, 46" /></span></div>
-            <div class="as-row"><span>…past the cusps</span><span class="as-in"><input id="dpa-wing-h" type="number" min="2" max="8" step="0.5" value="4" /> mm</span></div>
-            <label class="as-check" title="Flat table behind the upper incisors"><input id="dpa-biteplane" type="checkbox" /> Anterior bite plane <span class="as-in"><input id="dpa-biteplane-d" type="number" min="0" max="6" step="0.5" value="2" /> mm</span></label>
+          <section data-aspane="add" hidden>
+            <details class="as-group" name="as-add" open>
+              <summary><span class="as-ico as-ico-cut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><path d="M9 12h6"/></svg></span><span class="as-gt"><b>Cutouts</b><small>Openings for buttons, or anywhere</small></span></summary>
+              <div class="as-gbody">
+                <p class="as-how">Press one, then click the model.</p>
+                <div class="as-tools">
+                <button data-feature="sweep" title="Click the tooth where the button is bonded: the aligner's edge is swept up over that place">Over a button</button>
+                <button data-feature="cut" title="One click: a round piece cut away there (a notch in the edge, or a hole)">Round hole</button>
+                <button data-feature="cutout" title="Click round the area to open, then Done">Draw a shape</button>
+                </div>
+                <div class="as-pick" title="The chewing surface of these teeth left open"><span class="as-pick-name">Open chewing surface</span><input id="dpa-windows" type="text" placeholder="teeth, e.g. 16, 26" /><button data-pick="dpa-windows" title="Click the teeth on the model; click one again to take it off">Pick on model</button></div>
+                <div class="as-range" title="The aligners it is on. Empty: from the first, to the last"><span>On aligners</span><input id="dpa-windows-from" type="number" min="1" step="1" placeholder="first" aria-label="From aligner" /><span>to</span><input id="dpa-windows-to" type="number" min="1" step="1" placeholder="last" aria-label="To aligner" /></div>
+                <details class="as-sub"><summary>Buttons placed in the plan</summary>
+                <label class="as-check" title="The aligner is opened round the buttons placed in the plan with the Elastics or the Attachments tool"><input id="dpa-cutouts" type="checkbox" checked /> Cut round them automatically</label>
+                <div class="as-row" title="Edge swept over the button: the aligner's edge rises in a smooth curve over the button and comes down again, the aligner left whole above it. Round hole: a closed ring round the button."><span>Cutout shape</span><span class="as-in"><select id="dpa-cutout-shape"><option value="open" selected>Edge swept over the button</option><option value="hole">Round hole</option></select></span></div>
+                <div class="as-row" title="Half the width of the opening, mm"><span>Cutout radius</span><span class="as-in"><input id="dpa-cutout-r" type="number" min="1" max="5" step="0.1" value="2.5" /> mm</span></div>
+                </details>
+              </div>
             </details>
-            <details class="as-sub"><summary>On the teeth: occlusal cutouts, printed buttons</summary>
-            <div class="as-row" title="Chewing surface left open"><span>Occlusal cutouts</span><span class="as-in"><input id="dpa-windows" type="text" placeholder="16, 26" /></span></div>
-            <div class="as-row" title="Buttons printed on the aligner"><span>Printed buttons</span><span class="as-in"><input id="dpa-knobs" type="text" placeholder="13, 23" /></span></div>
+            <details class="as-group" name="as-add">
+              <summary><span class="as-ico as-ico-el"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M9 11c2-2 4-2 6 0M9 13c2 2 4 2 6 0"/></svg></span><span class="as-gt"><b>Elastics</b><small>Printed buttons, hooks and slots</small></span></summary>
+              <div class="as-gbody">
+                <p class="as-how">Printed on the aligner. Press one, then click the model.</p>
+                <div class="as-tools">
+                <button data-feature="button" title="One click">Button</button>
+                <button data-feature="hook" title="One click">Hook</button>
+                <button data-feature="slot" title="Two clicks">Slot for elastic</button>
+                </div>
+                <div class="as-pick" title="A button printed on the cheek side of these teeth"><span class="as-pick-name">Button on whole teeth</span><input id="dpa-knobs" type="text" placeholder="teeth, e.g. 13, 23" /><button data-pick="dpa-knobs" title="Click the teeth on the model; click one again to take it off">Pick on model</button></div>
+                <div class="as-range" title="The aligners it is on. Empty: from the first, to the last"><span>On aligners</span><input id="dpa-knobs-from" type="number" min="1" step="1" placeholder="first" aria-label="From aligner" /><span>to</span><input id="dpa-knobs-to" type="number" min="1" step="1" placeholder="last" aria-label="To aligner" /></div>
+                <label class="as-check" title="Where an elastic is on a tooth with no button"><input id="dpa-hooks" type="checkbox" checked /> Hooks where the plan has an elastic and no button</label>
+              </div>
             </details>
-            <details class="as-sub"><summary>Palate and gaps: plate, space maintainer</summary>
-            <label class="as-check" title="Joins both sides over the palate"><input id="dpa-plate" type="checkbox" /> Palatal plate <span class="as-in"><input id="dpa-plate-t" type="number" min="0.8" max="3" step="0.1" value="1.5" /> mm</span></label>
-            <label class="as-check as-indent" title="For an expansion screw"><input id="dpa-plate-split" type="checkbox" /> Split at midline <span class="as-in"><input id="dpa-split-w" type="number" min="0.3" max="3" step="0.1" value="0.8" /> mm</span></label>
-            <div class="as-row" title="Bar across a gap, tooth to tooth"><span>Space maintainer</span><span class="as-in"><input id="dpa-bars" type="text" placeholder="14-16" /></span></div>
-            <label class="as-check as-indent"><input id="dpa-loop" type="checkbox" /> With a loop (regainer)</label>
+            <details class="as-group" name="as-add">
+              <summary><span class="as-ico as-ico-bite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16v3H4zM7 13h10v3H7z"/></svg></span><span class="as-gt"><b>Bite</b><small>Blocks, advancement wings, bite plane</small></span></summary>
+              <div class="as-gbody">
+                <div class="as-pick" title="Bite blocks on these teeth"><span class="as-pick-name">Bite blocks</span><input id="dpa-blocks" type="text" placeholder="teeth, e.g. 16, 26" /><button data-pick="dpa-blocks" title="Click the teeth on the model; click one again to take it off">Pick on model</button></div>
+                <div class="as-row" title="Height above the cusps"><span>Height</span><span class="as-in"><input id="dpa-block-h" type="number" min="0.5" max="8" step="0.5" value="2" /> mm</span></div>
+                <label class="as-check" title="Twin block: upper facing mesially, lower distally"><input id="dpa-incline" type="checkbox" /> Inclined plane <span class="as-in"><input id="dpa-incline-deg" type="number" min="30" max="90" step="5" value="70" /> °</span></label>
+                <div class="as-range" title="The aligners it is on. Empty: from the first, to the last"><span>On aligners</span><input id="dpa-blocks-from" type="number" min="1" step="1" placeholder="first" aria-label="From aligner" /><span>to</span><input id="dpa-blocks-to" type="number" min="1" step="1" placeholder="last" aria-label="To aligner" /></div>
+                <hr class="as-hr" />
+                <div class="as-pick" title="Mandibular advancement wings on these teeth"><span class="as-pick-name">Advancement wings</span><input id="dpa-wings" type="text" placeholder="teeth, e.g. 14, 24, 36, 46" /><button data-pick="dpa-wings" title="Click the teeth on the model; click one again to take it off">Pick on model</button></div>
+                <div class="as-row"><span>Past the cusps</span><span class="as-in"><input id="dpa-wing-h" type="number" min="2" max="8" step="0.5" value="4" /> mm</span></div>
+                <div class="as-range" title="The aligners it is on. Empty: from the first, to the last"><span>On aligners</span><input id="dpa-wings-from" type="number" min="1" step="1" placeholder="first" aria-label="From aligner" /><span>to</span><input id="dpa-wings-to" type="number" min="1" step="1" placeholder="last" aria-label="To aligner" /></div>
+                <hr class="as-hr" />
+                <label class="as-check" title="Flat table behind the upper incisors"><input id="dpa-biteplane" type="checkbox" /> Anterior bite plane <span class="as-in"><input id="dpa-biteplane-d" type="number" min="0" max="6" step="0.5" value="2" /> mm</span></label>
+                <div class="as-range" title="The aligners it is on. Empty: from the first, to the last"><span>On aligners</span><input id="dpa-biteplane-from" type="number" min="1" step="1" placeholder="first" aria-label="From aligner" /><span>to</span><input id="dpa-biteplane-to" type="number" min="1" step="1" placeholder="last" aria-label="To aligner" /></div>
+              </div>
+            </details>
+            <details class="as-group" name="as-add">
+              <summary><span class="as-ico as-ico-spring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2-5 3 10 3-10 2 5h5"/></svg></span><span class="as-gt"><b>Springs and arches</b><small>Loops, coils, power arm, TPA</small></span></summary>
+              <div class="as-gbody">
+                <p class="as-how">Press one, click the teeth it joins, then drag its handles.</p>
+                <div class="as-tools">
+                <button data-feature="tpl-loop" title="U loop toward the gum between two teeth">Closing loop</button>
+                <button data-feature="tpl-coil" title="Zigzag spring between two teeth">Coil spring</button>
+                <button data-feature="tpl-arm" title="Arm toward the gum with a hook">Power arm</button>
+                <button data-feature="tpl-tpa" title="From molar to molar over the palate">TPA</button>
+                <button data-feature="tpl-lingual" title="Along the lingual between two molars">Lingual arch</button>
+                <button data-feature="wire" title="Click the points, then Done">Free wire</button>
+                </div>
+                <div class="as-row" title="Radius of new springs, loops and arches"><span>Wire thickness</span><span class="as-in"><input id="dpa-wire-r" type="number" min="0.3" max="1.5" step="0.05" value="0.7" /> mm</span></div>
+              </div>
+            </details>
+            <details class="as-group" name="as-add">
+              <summary><span class="as-ico as-ico-force"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h12M12 7l5 5-5 5"/><path d="M20 5v14"/></svg></span><span class="as-gt"><b>Force</b><small>Thicker where it pushes, pressure points</small></span></summary>
+              <div class="as-gbody">
+                <div class="as-card"><h4>Thicker where it works</h4>
+                            <label class="as-check" title="Thicker on the face each movement is pushed on"><input id="dpa-smart" type="checkbox" checked /> Thicker where it pushes <span class="as-in"><input id="dpa-push" type="number" min="0" max="0.6" step="0.05" value="0.25" /> mm</span></label>
+                            <label class="as-check" title="A still tooth next to a moving one"><input id="dpa-anchor-on" type="checkbox" checked /> Thicker over anchor teeth <span class="as-in"><input id="dpa-anchor" type="number" min="0" max="0.6" step="0.05" value="0.15" /> mm</span></label>
+                            <label class="as-check" title="An aligner cracks along the incisal edges of the front teeth and over the biting surfaces of the second premolars and second molars: the wall is made thicker there"><input id="dpa-fracture-on" type="checkbox" checked /> Avoid fracture: incisal edges, 5s and 7s <span class="as-in"><input id="dpa-fracture" type="number" min="0" max="0.5" step="0.05" value="0.15" /> mm</span></label>
+                            </div>
+                            <div class="as-card"><h4>Pressure points <span>on teeth that rotate</span></h4>
+                            <label class="as-check" title="Two points press the faces that turn a rotating tooth"><input id="dpa-press" type="checkbox" checked /> Pressure points, depth <span class="as-in"><input id="dpa-press-depth" type="number" min="0.05" max="0.6" step="0.05" value="0.3" /> mm</span></label>
+                            <details class="as-sub"><summary>Pressure point options</summary>
+                              <div class="as-row as-indent" title="Only on teeth turning at least this much on the aligner"><span>…on rotations from</span><span class="as-in"><input id="dpa-press-min" type="number" min="0" max="5" step="0.1" value="0.2" /> °</span></div>
+                              <label class="as-check" title="Click a tooth to put a pressure point there; Alt+click removes the nearest"><input id="dpa-pick-press" type="checkbox" /> Place pressure points by click</label>
+                              <p class="as-note" id="dpa-picked"></p>
+                            </details>
+                            </div>
+                            <div class="as-card"><h4>Colours on the preview</h4>
+                            <label class="as-check"><input id="dpa-colour" type="checkbox" checked /> Colour the preview by thickness</label>
+                            <div class="dpa-legend">
+                              <span><i style="background:#bfe3ff"></i>Base</span>
+                              <span><i style="background:linear-gradient(90deg,#ffd34d,#ff7a1a,#d8343d)"></i>Pushed face</span>
+                              <span><i style="background:#3fb37f"></i>Anchor</span>
+                              <span><i style="background:#8e5bd8"></i>Pressure point</span>
+                              <span><i style="background:#1b2a4a"></i>Avoid fracture (+<b id="dpa-fracture-legend">0.15</b> mm)</span>
+                            </div>
+                            </div>
+              </div>
+            </details>
+            <details class="as-group" name="as-add">
+              <summary><span class="as-ico as-ico-shape"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/><rect x="5" y="5" width="14" height="14" rx="4"/></svg></span><span class="as-gt"><b>Shape</b><small>Added material, separating, pontics, plate</small></span></summary>
+              <div class="as-gbody">
+                <div class="as-tools as-tools-2">
+                <button data-feature="pad" title="One click: material added there, outward only (to thicken a place or reach further over the gum)">Add material</button>
+                <button data-feature="tpl-split" title="Click two neighbouring teeth: the aligner is cut between them">Separate between teeth</button>
+                </div>
+                <div class="as-row" title="Teeth to cut between"><span>Separated at</span><span class="as-in"><input id="dpa-splits" type="text" placeholder="13/14, 23/24" /></span></div>
+                <div class="as-row" title="Open space between the parts"><span>Gap</span><span class="as-in"><input id="dpa-seg-gap" type="number" min="0.2" max="3" step="0.1" value="0.6" /> mm</span></div>
+                <details class="as-sub"><summary>Caps by hand</summary>
+                <div class="as-row" title="e.g. 13 | 14-17 | 23; teeth in none are left uncovered"><span>Caps</span><span class="as-in"><input id="dpa-segments" type="text" placeholder="13 | 14-17 | 23" /></span></div>
+                </details>
+                <hr class="as-hr" />
+                <label class="as-check" title="A tooth in the aligner where one is missing"><input id="dpa-pontics" type="checkbox" checked /> Pontics where a tooth is missing</label>
+                <hr class="as-hr" />
+                <label class="as-check" title="Joins both sides over the palate"><input id="dpa-plate" type="checkbox" /> Palatal plate <span class="as-in"><input id="dpa-plate-t" type="number" min="0.8" max="3" step="0.1" value="1.5" /> mm</span></label>
+                <label class="as-check as-indent" title="For an expansion screw"><input id="dpa-plate-split" type="checkbox" /> Split at midline <span class="as-in"><input id="dpa-split-w" type="number" min="0.3" max="3" step="0.1" value="0.8" /> mm</span></label>
+                <div class="as-range" title="The aligners it is on. Empty: from the first, to the last"><span>On aligners</span><input id="dpa-plate-from" type="number" min="1" step="1" placeholder="first" aria-label="From aligner" /><span>to</span><input id="dpa-plate-to" type="number" min="1" step="1" placeholder="last" aria-label="To aligner" /></div>
+                <hr class="as-hr" />
+                <div class="as-pick" title="A bar across a gap, from tooth to tooth"><span class="as-pick-name">Space maintainer</span><input id="dpa-bars" type="text" placeholder="e.g. 14-16" /><button data-pick="dpa-bars" data-pair="1" title="Click the two teeth on the model">Pick on model</button></div>
+                <label class="as-check as-indent"><input id="dpa-loop" type="checkbox" /> With a loop (regainer)</label>
+                <div class="as-range" title="The aligners it is on. Empty: from the first, to the last"><span>On aligners</span><input id="dpa-bars-from" type="number" min="1" step="1" placeholder="first" aria-label="From aligner" /><span>to</span><input id="dpa-bars-to" type="number" min="1" step="1" placeholder="last" aria-label="To aligner" /></div>
+              </div>
             </details>
           </section>
+
+          <div class="as-shared" id="dpa-shared" hidden>
+            <h3 class="as-h">On this case <span class="as-hint">and on which aligners</span><button id="dpa-undo" class="as-mini" title="Undo the last change (Ctrl+Z)">↶ Undo</button></h3>
+            <div id="dpa-feature-list"></div>
+            <p class="muted small" id="dpa-list-empty">Nothing added yet. What you add is from the aligner you are on to the last one; its first and last aligner can be changed here.</p>
+          </div>
         </div>
 
         <div class="as-result-pane" data-aspane="result" hidden>
-          <p id="dpa-noresult" class="muted">No aligner on screen yet. Choose the aligner below and press Make this aligner; its checks and the buttons to save or adjust it come here.</p>
+          <div id="dpa-made" class="dpa-made" hidden></div>
+          <p id="dpa-noresult" class="muted">No aligner on screen yet. Choose the aligner above and press Make this aligner; its checks and the buttons to save or adjust it come here.</p>
           <div id="dpa-result" class="dpa-result" hidden>
             <ul id="dpa-summary" class="dpa-summary"></ul>
             <div class="row"><button id="btn-dpa-save-one" class="primary-inline" title="The aligner on screen, as STL, ready for the printer">Save this aligner (STL)</button><button id="btn-dpa-edit" title="Add material, cut, or draw the trimline by points">Edit this aligner…</button></div>
@@ -230,14 +277,6 @@
           <div id="dpa-pending" class="dpa-pending" hidden>
             <span id="dpa-pending-text"></span>
             <div class="row"><button id="btn-dpa-apply-this" class="primary-inline">Apply to this aligner</button><button id="btn-dpa-apply-all">Apply to all</button><button id="btn-dpa-discard" title="Put the edits back as they were">Discard</button></div>
-          </div>
-          <div id="dpa-made" class="dpa-made" hidden></div>
-          <div id="dpa-viewseg" hidden>
-            <div class="seg" role="group" aria-label="What to show">
-              <button data-dpaview="both" class="active" title="The aligner over the model">Aligner + model</button>
-              <button data-dpaview="aligner" title="The aligner alone">Aligner only</button>
-              <button data-dpaview="model" title="The model alone (the aligner is kept, only hidden)">Model only</button>
-            </div>
           </div>
         </footer>
       </div>
@@ -597,9 +636,11 @@
             <label class="btn">Import shape (PLY/STL)…<input id="file-att" type="file" accept=".ply,.stl,.obj" multiple hidden /></label>
           </div>
           <div id="af-unknown" class="findings"></div>
-          <h3>The clinic's own shapes</h3>
-          <p class="muted small">Give a shape ArchForm's own number for it, and a case bonded with that number is built from this shape instead of a plain rectangle. The number is on the Edit Attachment panel in ArchForm.</p>
-          <div id="att-shapes" class="findings"></div>
+          <details class="att-lib">
+            <summary>Shape library and ArchForm numbers</summary>
+            <p class="muted small">Give a shape ArchForm's own number for it, and a case bonded with that number is built from this shape instead of a plain rectangle. The number is on the Edit Attachment panel in ArchForm.</p>
+            <div id="att-shapes" class="findings"></div>
+          </details>
         </section>
       </div>
 
@@ -626,7 +667,7 @@
 
       <div id="multi" class="float right" hidden>
         <h2 id="multi-name">Multi-Select</h2>
-        <p class="muted small">Moves every selected tooth along its own axes, at the goal being edited. Shift+click a tooth to add or remove it.</p>
+        <p class="muted small">Each press moves every selected tooth one step, along its own axes. Ctrl+click (or Shift+click) a tooth to add it or take it out.</p>
         <table class="multi-grid"><thead><tr><th>Movement</th><th></th><th></th><th>Step</th></tr></thead><tbody id="multi-rows"></tbody></table>
         <div class="row"><button id="btn-multi-clear">Clear movements</button><button id="btn-multi-done">Done</button></div>
       </div>
@@ -635,13 +676,14 @@
       <div id="right" class="float right" hidden>
         <h2 id="sel-name">Tooth</h2>
         <div class="sel-sub"><span id="sel-sub" class="muted small"></span><span id="sel-badge" class="badge" hidden></span></div>
-        <div class="row between">
-          <div class="seg"><button data-gizmo="on" class="active" title="G">Arrows on model</button><button data-gizmo="off">Hide</button></div>
+        <div class="seg rt-tabs" id="right-tabs" role="tablist"><button data-rtab="move" class="active" title="Move and turn the tooth">Move</button><button data-rtab="att" title="Attachments on this tooth">Attachments<i id="rt-att-n"></i></button><button data-rtab="more" title="Root, tooth axes, extraction, history">More</button></div>
+        <div class="row between" data-rt="move">
+          <div class="seg"><button data-gizmo="on" class="active" title="Arrows and rings on the tooth, to drag (G)">Arrows</button><button data-gizmo="off" title="No arrows on the tooth (G)">Hide</button></div>
           <div class="seg" id="mv-stepsize" title="How far one press of − or + moves the tooth"><button data-mvstep="fine">Fine</button><button data-mvstep="normal" class="active">Normal</button><button data-mvstep="coarse">Coarse</button></div>
         </div>
-        <div id="mv-inputs" class="mvx-list"></div>
-        <div id="mv-flags"></div>
-        <div id="mv-now" class="mv-now" hidden></div>
+        <div id="mv-inputs" class="mvx-list" data-rt="move"></div>
+        <div id="mv-flags" data-rt="move"></div>
+        <div id="mv-now" class="mv-now" data-rt="move" hidden></div>
         <div id="axes-edit" class="axes-edit" hidden>
           <p class="muted small">Turn the tooth's axes (red mesio-distal, blue long axis, green bucco-lingual) to match the crown. The tooth stays where it is; its movement numbers are measured along the new axes.</p>
           <div class="axes-grid">
@@ -651,10 +693,10 @@
           </div>
           <div class="row"><button id="axes-reset" title="Undo the changes made in this session">Reset</button><button id="axes-cancel">Cancel</button><button id="axes-done" class="primary-inline">Done</button></div>
         </div>
-        <div class="pivot-row"><span class="muted small">Pivot</span><button data-pivot="incisal" title="Turn about the incisal edge / cusp tips (click the dot on the tooth too)">Incisal</button><button data-pivot="resistance" title="Turn about the estimated centre of resistance (click the dot on the tooth too)">Resistance</button><button data-pivot="apex" title="Turn about the root apex (click the dot on the tooth too)">Apex</button><span id="pivot-offset" class="muted small" title="Shift+↑ / Shift+↓ move the pivot toward the root / the incisal edge"></span></div>
-        <p id="goal-hint" class="goal-hint small" hidden></p>
-        <div id="tooth-ipr"></div>
-        <details id="root-panel">
+        <div class="pivot-row" data-rt="move"><span class="muted small">Pivot</span><button data-pivot="incisal" title="Turn about the incisal edge / cusp tips (click the dot on the tooth too)">Incisal</button><button data-pivot="resistance" title="Turn about the estimated centre of resistance (click the dot on the tooth too)">Resistance</button><button data-pivot="apex" title="Turn about the root apex (click the dot on the tooth too)">Apex</button><span id="pivot-offset" class="muted small" title="Shift+↑ / Shift+↓ move the pivot toward the root / the incisal edge"></span></div>
+        <p id="goal-hint" class="goal-hint small" data-rt="move" hidden></p>
+        <div id="tooth-ipr" data-rt="move"></div>
+        <details id="root-panel" data-rt="more">
           <summary>Root &amp; centre of resistance</summary>
           <div class="mv-grid">
             <label>Root length mm<input id="root-length" type="number" step="0.5" min="6" max="25" /></label>
@@ -665,20 +707,24 @@
           <div id="root-info" class="muted small"></div>
           <div class="row"><button id="btn-root-reset">Default root</button><button id="btn-cr-reset" hidden>Put the CR back on the root</button></div>
         </details>
-        <details id="att-panel" open>
-          <summary>Attachments</summary>
-          <select id="att-kind" aria-label="Attachment type"></select>
-          <div class="row">
-            <button id="btn-att-auto" title="Middle of the buccal surface, clear of the gingiva">Add on buccal centre</button>
-            <button id="btn-att-place" title="Then click on a crown">Click to place…</button>
+        <div id="att-panel" data-rt="att">
+          <p class="att-step"><b>1</b> Choose the shape</p>
+          <div id="att-tiles" class="att-tiles"></div>
+          <select id="att-kind" aria-label="Attachment type" hidden></select>
+          <button id="btn-att-import" class="att-import" title="A shape of your own, from an STL, PLY or OBJ file: it is added to the shapes above and kept for every case">+ Import a shape (STL)…</button>
+          <p class="att-step"><b>2</b> Put it on the tooth</p>
+          <div class="att-put">
+            <button id="btn-att-place" class="primary-inline" title="Then click the place on the crown (Esc to cancel)">Click the tooth</button>
+            <button id="btn-att-auto" title="Middle of the cheek side, clear of the gum">Centre of cheek side</button>
           </div>
+          <p class="att-step"><b>3</b> On this tooth <span class="muted">drag one on the model to move it</span></p>
           <div id="att-list"></div>
-        </details>
-        <details class="adv">
+        </div>
+        <details class="adv" data-rt="more">
           <summary>Edit history</summary>
           <div id="tooth-history" class="small"></div>
         </details>
-        <div class="row tooth-actions">
+        <div class="row tooth-actions" data-rt="more">
           <button id="btn-reset-tooth">Clear movements</button>
           <button id="btn-extract-tooth" title="Take this tooth out of the plan">Extract tooth</button>
           <button id="btn-edit-axes" title="Correct this tooth's axes: the directions its movements are measured in">Edit tooth axes</button>
@@ -951,7 +997,7 @@
             <tr><th></th><td>Root torque buccal / lingual</td><td><kbd>I / K</kbd></td></tr>
             <tr><th></th><td>Rotation mesial / distal</td><td><kbd>O / L</kbd></td></tr>
             <tr><th></th><td>Copy / paste a tooth's movement</td><td><kbd>Ctrl+C / Ctrl+V</kbd></td></tr>
-            <tr><th></th><td>Add a tooth to Multi-Select</td><td><kbd>Shift+click</kbd></td></tr>
+            <tr><th></th><td>Add a tooth to Multi-Select</td><td><kbd>Ctrl+click</kbd> or <kbd>Shift+click</kbd></td></tr>
             <tr><th>Tooth</th><td>Next tooth / same tooth in the other arch</td><td><kbd>Tab / Shift+Tab</kbd></td></tr>
             <tr><th></th><td>Deselect</td><td><kbd>Esc</kbd></td></tr>
             <tr><th>Stage</th><td>Previous / next stage</td><td><kbd>← / →</kbd></td></tr>
