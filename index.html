@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DPA Software</title>
-    <script type="module" crossorigin src="./assets/index-4HkysFqv.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DE85CBN-.css">
+    <script type="module" crossorigin src="./assets/index-DVLorRt8.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-C3lV7ksz.css">
   </head>
   <body>
     <header class="appbar">
@@ -83,8 +83,7 @@
             <p class="as-label">Advanced</p>
             <details class="as-sub"><summary>Fit, edge and mesh</summary>
               <div class="as-row" title="Space between the teeth and the inside of the aligner"><span>Offset</span><span class="as-in"><input id="dpa-offset" type="number" min="0" max="0.3" step="0.01" value="0.04" /> mm</span></div>
-              <div class="as-row" title="Fast build: pits and crevices of the model narrower than twice this are bridged, and the crease where a crown meets the gum is rounded to this radius, before the aligner is laid on it, as a lab blocks out a model. The crowns' own surfaces are not changed. 0 turns it off."><span>Block-out</span><span class="as-in"><input id="dpa-blockout" type="number" min="0" max="0.5" step="0.05" value="0.1" /> mm</span></div>
-              <div class="as-row" title="Where two neighbouring crowns come closer than this, the space between them is filled before the aligner is laid on the model: an aligner can only run into a space that narrow as a thin fin. Lower, and the aligner follows the teeth further in between them. 0 fills nothing."><span>Contact gap</span><span class="as-in"><input id="dpa-gap" type="number" min="0" max="1.5" step="0.1" value="0.2" /> mm</span></div>
+              <div class="as-row" title="Every space of the model too narrow for the aligner to follow is closed before the aligner is laid on it, as a lab blocks out a model: between neighbouring teeth, where a crown meets the gum, in a pit or a crack of the scan. A space is closed when a ball of about this radius cannot enter it; the open surfaces of the crowns are not changed. Lower, and the aligner follows the teeth further in between them; 0 closes nothing."><span>Block-out</span><span class="as-in"><input id="dpa-blockout" type="number" min="0" max="0.5" step="0.05" value="0.3" /> mm</span></div>
               <div class="as-row" title="Space over the gum, more than over the teeth, so the aligner does not press on the gum"><span>Gum offset</span><span class="as-in"><input id="dpa-gum-offset" type="number" min="0" max="0.5" step="0.01" value="0.1" /> mm</span></div>
               <div class="as-row" title="How far past the crowns the aligner reaches on the tongue / palate side (straight trimline)"><span>Lingual margin</span><span class="as-in"><input id="dpa-lingual" type="number" min="0.5" max="6" step="0.25" value="2" /> mm</span></div>
               <div class="as-row" title="Tapered: the aligner built as one smooth surface, its wall kept whole to a rounded edge (takes longer). Round: a full round bead along the edge. Flat: the wall cut square along one smooth trim line. Chamfer: a 45-degree bevel."><span>Edge</span><span class="as-in"><select id="dpa-edge"><option value="tapered" selected>Tapered</option><option value="round">Round</option><option value="flat">Flat</option><option value="chamfer">Chamfer</option></select></span></div>
@@ -234,9 +233,7 @@
                 <label class="as-check as-indent" title="For an expansion screw"><input id="dpa-plate-split" type="checkbox" /> Split at midline <span class="as-in"><input id="dpa-split-w" type="number" min="0.3" max="3" step="0.1" value="0.8" /> mm</span></label>
                 <div class="as-range" title="The aligners it is on. Empty: from the first, to the last"><span>On aligners</span><input id="dpa-plate-from" type="number" min="1" step="1" placeholder="first" aria-label="From aligner" /><span>to</span><input id="dpa-plate-to" type="number" min="1" step="1" placeholder="last" aria-label="To aligner" /></div>
                 <hr class="as-hr" />
-                <div class="as-pick" title="A bar across a gap, from tooth to tooth"><span class="as-pick-name">Space maintainer</span><input id="dpa-bars" type="text" placeholder="e.g. 14-16" /><button data-pick="dpa-bars" data-pair="1" title="Click the two teeth on the model">Pick on model</button></div>
-                <label class="as-check as-indent"><input id="dpa-loop" type="checkbox" /> With a loop (regainer)</label>
-                <div class="as-range" title="The aligners it is on. Empty: from the first, to the last"><span>On aligners</span><input id="dpa-bars-from" type="number" min="1" step="1" placeholder="first" aria-label="From aligner" /><span>to</span><input id="dpa-bars-to" type="number" min="1" step="1" placeholder="last" aria-label="To aligner" /></div>
+                <p class="muted small">A bar between two teeth or across a gap (space maintainer, regainer with a loop) is laid with Planning › Between teeth › Bar on the aligner.</p>
               </div>
             </details>
           </section>
@@ -253,11 +250,10 @@
           <p id="dpa-noresult" class="muted">No aligner on screen yet. Choose the aligner above and press Make this aligner; its checks and the buttons to save or adjust it come here.</p>
           <div id="dpa-result" class="dpa-result" hidden>
             <ul id="dpa-summary" class="dpa-summary"></ul>
-            <div class="row"><button id="btn-dpa-save-one" class="primary-inline" title="The aligner on screen, as STL, ready for the printer">Save this aligner (STL)</button><button id="btn-dpa-edit" title="Add material, cut, or draw the trimline by points">Edit this aligner…</button></div>
+            <div class="row"><button id="btn-dpa-save-one" class="primary-inline" title="The aligner on screen, as STL, ready for the printer">Save this aligner (STL)</button></div>
             <div class="dpa-adjust">
-              <div class="as-row" title="How far over the gum this aligner reaches, from the gingival margin"><span>Trimline height</span>
+              <div class="as-row" title="How far over the gum this aligner reaches, from the gingival margin"><span>Trimline height, this aligner</span>
                 <span class="as-in"><button class="step" data-trimstep="-0.25" aria-label="Shorter">−</button><input id="dpa-trim-this" type="number" min="0" max="6" step="0.25" /> mm<button class="step" data-trimstep="0.25" aria-label="Longer">+</button></span></div>
-              <label class="as-check"><input id="dpa-trim-only" type="checkbox" checked /> This aligner only</label>
               <div class="as-row"><span class="muted small" id="dpa-trim-note"></span><button id="btn-dpa-apply" class="primary-inline" disabled>Apply</button></div>
             </div>
             <p class="as-note" id="dpa-note"></p>
@@ -511,8 +507,7 @@
             <h6>Check</h6>
             <button data-toolpanel="review" title="Review: Checks on the plan before it is made"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><span>Review</span></button>
             <button data-toolpanel="tracking" title="Progress check: Lay a follow-up scan on the plan and see which teeth are where they should be"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Progress check</span></button>
-            <button data-toolpanel="bolton" title="Bolton: Tooth-size discrepancy (Bolton)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 5H7l6 7-6 7h10"/></svg><span>Bolton</span></button>
-            <button data-toolpanel="analysis" title="Arch analysis: Arch width, length and form"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19c0-9 3.5-14 8-14s8 5 8 14"/><path d="M7 19h10" stroke-dasharray="2 2"/></svg><span>Arch analysis</span></button>
+            <button data-toolpanel="analysis" title="Cast analysis: tooth size, arch width and length, space, occlusion; with a printed report"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19c0-9 3.5-14 8-14s8 5 8 14"/><path d="M7 19h10" stroke-dasharray="2 2"/></svg><span>Cast analysis</span></button>
           </div>
         </section>
       </div>
@@ -547,11 +542,6 @@
           <div id="align-params" hidden></div>
         </section>
 
-        <section data-panel="bolton" hidden>
-          <h2>Bolton analysis <button class="close" data-close>✕</button></h2>
-          <div id="bolton"></div>
-        </section>
-
         <section data-panel="review" hidden>
           <h2>Review <button class="close" data-close>✕</button></h2>
           <div id="flags" class="findings"></div>
@@ -577,6 +567,7 @@
           <div id="bo-bar-opts" hidden>
             <div class="bo-range" title="Which face of the aligner the bar lies on">Side <select id="bo-bar-side"><option value="lingual">Tongue / palate side</option><option value="buccal">Cheek side</option><option value="occlusal">Biting side</option></select></div>
             <div class="bo-range" title="The round bar's diameter">Diameter <input id="bo-bar-width" type="number" min="0.8" max="5" step="0.1" value="2" /> mm</div>
+            <label class="bo-range" title="A U toward the gum on the tongue side instead of a straight bar: opened a little at each aligner, it pushes the two teeth apart (space regainer)"><input id="bo-bar-loop" type="checkbox" /> With a loop (regainer)</label>
           </div>
           <div id="bo-list"></div>
           <div class="row"><button id="bo-remake" class="primary-inline" title="Opens Aligners and makes the aligner shown there again, with what is set here">Make the aligner with these</button></div>
@@ -589,9 +580,19 @@
         </section>
 
         <section data-panel="analysis" hidden>
-          <h2>Arch analysis <button class="close" data-close>✕</button></h2>
-          <p class="muted small">Measured from the crowns at the first aligner: how the incisors meet, how wide the arch is, the room it is short of, and Pont's guide.</p>
+          <h2>Cast analysis <button class="close" data-close>✕</button></h2>
+          <p class="muted small">Study cast analysis, measured on the teeth as they stand at the start. Click a row to see on the model the points it is measured between.</p>
           <div id="analysis"></div>
+          <h3 class="cast-head">From the cephalogram</h3>
+          <p class="muted small cast-method">Incisal edge of the central incisor to the N-Pog line, in mm (+ in front of the line). It gives the sagittal and the total discrepancy. Planned: where the edge is to stand; left empty, the middle of the standard range (upper +3, lower 0).</p>
+          <div class="cast-ceph">
+            <label>Upper <input id="cast-npog-upper" type="number" step="0.5" placeholder="mm" /></label>
+            <label>planned <input id="cast-npog-upper-target" type="number" step="0.5" placeholder="3" /></label>
+            <label>Lower <input id="cast-npog-lower" type="number" step="0.5" placeholder="mm" /></label>
+            <label>planned <input id="cast-npog-lower-target" type="number" step="0.5" placeholder="0" /></label>
+          </div>
+          <details class="cast-widths"><summary>Crown widths and Bolton in full</summary><div id="bolton"></div></details>
+          <button id="btn-cast-pdf" class="primary" title="The whole analysis as a report: every measurement with its standard, pictures of the model with the measured points, methods and references">Export PDF</button>
         </section>
 
         <section data-panel="tracking" hidden>
