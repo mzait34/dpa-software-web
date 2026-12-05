@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DPA Software</title>
-    <script type="module" crossorigin src="./assets/index-DEUBRgYK.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-C3lV7ksz.css">
+    <script type="module" crossorigin src="./assets/index-2ukPPwBq.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BWpyPLJI.css">
   </head>
   <body>
     <header class="appbar">
@@ -42,15 +42,23 @@
 
     <main id="viewport">
       <div id="occlusal-legend" class="legend" hidden></div>
+      <div id="dpa-key" class="legend dpa-key" hidden title="What the colours of the aligner mean: where its wall is made thicker, and why">
+        <div class="legend-title">Aligner wall</div>
+        <div><span style="background:#bfe3ff"></span>As asked</div>
+        <div><span style="background:linear-gradient(90deg,#ffd34d,#ff7a1a,#d8343d)"></span>Thicker where it pushes</div>
+        <div><span style="background:#3fb37f"></span>Anchor tooth</div>
+        <div><span style="background:#8e5bd8"></span>Pressure point</div>
+        <div><span style="background:#2f6fd6"></span>Against fracture</div>
+      </div>
       <div id="force-panel" class="legend force-panel" hidden></div>
       <div id="aligner-studio" class="float aligner-studio" hidden>
         <header class="as-head">
           <h2>Aligners</h2>
           <div id="dpa-viewseg" hidden>
             <div class="seg" role="group" aria-label="What to show">
-              <button data-dpaview="both" class="active" title="The aligner over the model">On model</button>
-              <button data-dpaview="aligner" title="The aligner alone">Aligner</button>
-              <button data-dpaview="model" title="The model alone (the aligner is kept, only hidden)">Model</button>
+              <button data-dpaview="both" class="active" title="The aligner over the model">With model</button>
+              <button data-dpaview="aligner" title="The aligner alone, without the model">Aligner only</button>
+              <button data-dpaview="model" title="The model alone (the aligner is kept, only hidden)">Model only</button>
             </div>
           </div>
           <button class="close" id="aligner-close" aria-label="Close">✕</button>
@@ -209,7 +217,7 @@
                               <span><i style="background:linear-gradient(90deg,#ffd34d,#ff7a1a,#d8343d)"></i>Pushed face</span>
                               <span><i style="background:#3fb37f"></i>Anchor</span>
                               <span><i style="background:#8e5bd8"></i>Pressure point</span>
-                              <span><i style="background:#1b2a4a"></i>Avoid fracture (+<b id="dpa-fracture-legend">0.15</b> mm)</span>
+                              <span><i style="background:#2f6fd6"></i>Avoid fracture (+<b id="dpa-fracture-legend">0.15</b> mm)</span>
                             </div>
                             </div>
               </div>
@@ -241,7 +249,7 @@
           <div class="as-shared" id="dpa-shared" hidden>
             <h3 class="as-h">On this case <span class="as-hint">and on which aligners</span><button id="dpa-undo" class="as-mini" title="Undo the last change (Ctrl+Z)">↶ Undo</button></h3>
             <div id="dpa-feature-list"></div>
-            <p class="muted small" id="dpa-list-empty">Nothing added yet. What you add is from the aligner you are on to the last one; its first and last aligner can be changed here.</p>
+            <p class="muted small" id="dpa-list-empty">Nothing added yet. What you add is on the aligner you are on and every one after it; its first and last aligner can be changed here, in its row, or by clicking it on the model.</p>
           </div>
         </div>
 
@@ -267,16 +275,25 @@
         <footer class="as-foot">
           <div class="as-actions">
             <button id="btn-dpa-preview" class="primary-inline" title="Make the aligner chosen above and show it on the model">Make this aligner</button>
-            <button id="btn-dpa-make-all" title="Make every aligner of this arch at once, to look through and edit">Make all</button>
+            <button id="btn-dpa-make-all" title="Make a run of aligners at once (from one aligner to another), to look through and edit">Make several</button>
             <button id="btn-dpa-export" title="Every aligner as STL, in a ZIP, with a quality report">Export all</button>
+          </div>
+          <div id="dpa-range" class="dpa-make-range" hidden>
+            <span>Aligners</span><input id="dpa-range-from" type="number" min="1" step="1" value="1" aria-label="First aligner to make" /><span>to</span><input id="dpa-range-to" type="number" min="1" step="1" value="1" aria-label="Last aligner to make" /><span id="dpa-range-count" class="muted small"></span>
+            <button id="btn-dpa-make-range" class="primary-inline">Make</button><button id="btn-dpa-range-close" title="Close">✕</button>
+          </div>
+          <div id="dpa-resume" class="dpa-pending dpa-resume" hidden>
+            <span id="dpa-resume-text"></span>
+            <div class="row"><button id="btn-dpa-resume" class="primary-inline" title="Make the aligners of the run that were not made yet">Continue</button><button id="btn-dpa-resume-forget" title="Leave the run as it is">Forget it</button></div>
           </div>
           <div id="dpa-pending" class="dpa-pending" hidden>
             <span id="dpa-pending-text"></span>
-            <div class="row"><button id="btn-dpa-apply-this" class="primary-inline">Apply to this aligner</button><button id="btn-dpa-apply-all">Apply to all</button><button id="btn-dpa-discard" title="Put the edits back as they were">Discard</button></div>
+            <div class="row"><button id="btn-dpa-apply-all" class="primary-inline" title="Keep each edit on the aligners its row in the Add list says, and make the aligner on screen again with it">Apply</button><button id="btn-dpa-discard" title="Put the edits back as they were">Discard</button></div>
           </div>
         </footer>
       </div>
 
+      <div id="dpa-when" class="when-pop" hidden></div>
       <div id="made-list" class="float trim-stages made-list" hidden>
         <div class="ts-head"><h3>Aligners made</h3></div>
         <div class="ts-quick"><button id="ml-all" title="Tick every aligner made">All</button><button id="ml-none" title="Untick all">None</button></div>
@@ -581,17 +598,17 @@
 
         <section data-panel="analysis" hidden>
           <h2>Cast analysis <button class="close" data-close>✕</button></h2>
-          <p class="muted small">Study cast analysis, measured on the teeth as they stand at the start. Click a row to see on the model the points it is measured between.</p>
           <div id="analysis"></div>
-          <h3 class="cast-head">From the cephalogram</h3>
-          <p class="muted small cast-method">Incisal edge of the central incisor to the N-Pog line, in mm (+ in front of the line). It gives the sagittal and the total discrepancy. Planned: where the edge is to stand; left empty, the middle of the standard range (upper +3, lower 0).</p>
-          <div class="cast-ceph">
-            <label>Upper <input id="cast-npog-upper" type="number" step="0.5" placeholder="mm" /></label>
-            <label>planned <input id="cast-npog-upper-target" type="number" step="0.5" placeholder="3" /></label>
-            <label>Lower <input id="cast-npog-lower" type="number" step="0.5" placeholder="mm" /></label>
-            <label>planned <input id="cast-npog-lower-target" type="number" step="0.5" placeholder="0" /></label>
-          </div>
-          <details class="cast-widths"><summary>Crown widths and Bolton in full</summary><div id="bolton"></div></details>
+          <details id="cast-ceph-box" class="cast-more"><summary>From the cephalogram</summary>
+            <p class="muted small cast-method">Incisal edge of the central incisor to the N-Pog line, in mm (+ in front of the line). It gives the sagittal and the total discrepancy. Planned: where the edge is to stand; left empty, the middle of the standard range (upper +3, lower 0).</p>
+            <div class="cast-ceph">
+              <label>Upper <input id="cast-npog-upper" type="number" step="0.5" placeholder="mm" /></label>
+              <label>planned <input id="cast-npog-upper-target" type="number" step="0.5" placeholder="3" /></label>
+              <label>Lower <input id="cast-npog-lower" type="number" step="0.5" placeholder="mm" /></label>
+              <label>planned <input id="cast-npog-lower-target" type="number" step="0.5" placeholder="0" /></label>
+            </div>
+          </details>
+          <details id="cast-widths-box" class="cast-more"><summary>Crown widths and Bolton in full</summary><div id="bolton"></div></details>
           <button id="btn-cast-pdf" class="primary" title="The whole analysis as a report: every measurement with its standard, pictures of the model with the measured points, methods and references">Export PDF</button>
         </section>
 
