@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DPA Software</title>
-    <script type="module" crossorigin src="./assets/index-CTGMA9GK.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BI2004p_.css">
+    <script type="module" crossorigin src="./assets/index-DSntfc3M.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-dS4L6yYt.css">
   </head>
   <body>
     <header class="appbar">
@@ -77,6 +77,10 @@
           <div class="as-drawing" id="dpa-drawing" hidden><span id="dpa-draw-hint"></span><button id="dpa-draw-done" class="primary-inline">Done</button><button id="dpa-draw-cancel">Cancel</button></div>
 
           <section data-aspane="shell">
+            <div class="as-card"><h4>Teeth covered <span>click a tooth to leave it out</span></h4>
+            <div id="dpa-cover" class="cover-chart"></div>
+            <input id="dpa-skip" type="hidden" />
+            </div>
             <div class="as-card"><h4>Wall <span>thickness of the aligner</span></h4>
             <div class="as-row" title="Wall thickness of the aligner"><span>Thickness</span><span class="as-in"><input id="dpa-thick" type="number" min="0.3" max="1.5" step="0.05" value="0.5" /> mm</span></div>
             <label class="as-check" title="Where two rules meet (a pushed face on an incisal edge, say) their additions add up. This stops the wall there at the thickness given, so no part of the aligner needs longer curing than the rest"><input id="dpa-cap-on" type="checkbox" checked /> Never thicker than <span class="as-in"><input id="dpa-cap" type="number" min="0.3" max="2" step="0.05" value="0.8" /> mm</span></label>
@@ -708,6 +712,8 @@
         <div class="row"><button id="btn-multi-clear">Clear movements</button><button id="btn-multi-done">Done</button></div>
       </div>
 
+      <div id="pontic-panel" class="float right" hidden></div>
+
       <!-- ===================== right: selected tooth ===================== -->
       <div id="right" class="float right" hidden>
         <h2 id="sel-name">Tooth</h2>
@@ -932,6 +938,10 @@
                 <button data-smode="check" title="The cast's outline over the photograph: where it misses, the fit is wrong">Check fit</button>
                 <button data-smode="photo" title="The photograph as it was taken, without the plan">Original</button>
               </div>
+              <div class="row sm-look"><span class="muted small">Teeth</span><div class="seg">
+                <button data-slook="cast" title="The photograph's teeth taken away and the planned cast drawn in their place: no two sets of teeth over each other">The cast</button>
+                <button data-slook="photo" title="The patient's own teeth from the photograph, moved as planned">From the photograph</button>
+              </div></div>
               <div class="sm-stage">
                 <div class="row"><button id="sm-before">Before</button><button id="sm-play" title="Play the aligners">▶</button><button id="sm-after">After</button><span id="sm-stage-label" class="muted small"></span></div>
                 <input id="sm-stage" type="range" min="0" max="0" step="1" value="0" />
@@ -1188,6 +1198,8 @@
         <div class="busy-bar"><i></i></div>
         <div id="busy-text">Working…</div>
         <div id="busy-steps" hidden></div>
+        <div id="busy-strip" hidden></div>
+        <button id="busy-cancel" hidden>Cancel</button>
       </div>
     </div>
   </body>
