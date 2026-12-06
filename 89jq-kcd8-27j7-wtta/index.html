@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DPA Admin</title>
+<meta name="description" content="DPA Software license & usage admin dashboard.">
+<style>
+  :root{
+    --bg:#f4f7f8; --card:#fff; --ink:#0a242a; --sub:#5c7079; --line:#e3ebee;
+    --teal:#13a7b4; --soft:#eef5f6;
+    --okbg:#e6f6ef; --okink:#1f8a5b; --warnbg:#fdecea; --warnink:#b23b32; --warnline:#f3c7c2;
+    --amberbg:#fff4e0; --amberink:#9a6a16;
+  }
+  :root:not([data-theme="light"]){}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0c1618; --card:#13232a; --ink:#eaf2f3; --sub:#9fb6bb; --line:#20343b; --soft:#102026;
+      --okbg:#13322a; --okink:#6fd3a6; --warnbg:#3a1f1c; --warnink:#f3b4ad; --warnline:#5a2b26;
+      --amberbg:#352a16; --amberink:#e5c07a;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0c1618; --card:#13232a; --ink:#eaf2f3; --sub:#9fb6bb; --line:#20343b; --soft:#102026;
+    --okbg:#13322a; --okink:#6fd3a6; --warnbg:#3a1f1c; --warnink:#f3b4ad; --warnline:#5a2b26;
+    --amberbg:#352a16; --amberink:#e5c07a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+  button{font-family:inherit}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em}
+  .logo .dot{width:28px;height:28px;border-radius:8px;background:var(--teal);display:grid;place-items:center;color:#042;font-size:15px}
+
+  #login{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+  .loginwrap{width:100%;max-width:380px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .loginwrap h1{font-size:20px;margin:16px 0 2px;letter-spacing:-.02em}
+  .loginwrap p.lead{color:var(--sub);margin:0 0 18px;font-size:14px}
+  label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+  input[type=email],input[type=password],input[type=text],input[type=number],input[type=date],select,textarea{
+    width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:15px;background:var(--bg);color:var(--ink)}
+  textarea{resize:vertical;min-height:62px;font-family:inherit}
+  button.primary{width:100%;margin-top:16px;background:var(--teal);color:#042;border:none;border-radius:11px;padding:13px;font-size:15px;font-weight:800;cursor:pointer}
+  button.primary:disabled{opacity:.55;cursor:default}
+  .linkbtn{background:none;border:none;color:var(--teal);font-weight:700;cursor:pointer;font-size:13px;padding:0;margin-top:14px}
+  .msg{margin-top:14px;font-size:13px;border-radius:10px;padding:10px 12px;display:none}
+  .msg.err{display:block;background:var(--warnbg);color:var(--warnink);border:1px solid var(--warnline)}
+  .msg.ok{display:block;background:var(--okbg);color:var(--okink)}
+
+  #app{display:none;max-width:1120px;margin:0 auto;padding:18px 16px 60px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .top .who{font-size:12.5px;color:var(--sub)}
+  .ghost{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:8px 13px;font-weight:700;font-size:13px;cursor:pointer}
+  .ghost:hover{border-color:var(--teal)}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 16px}
+  .stat .n{font-size:26px;font-weight:800;letter-spacing:-.02em}
+  .stat .l{font-size:12.5px;color:var(--sub);margin-top:2px}
+  .stat .n.ok{color:var(--okink)} .stat .n.warn{color:var(--warnink)}
+
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;flex-wrap:wrap}
+  .bar h2{font-size:16px;margin:0;letter-spacing:-.01em}
+  .search{max-width:260px}
+
+  .tablewrap{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--sub);font-weight:700;background:var(--soft)}
+  tr:last-child td{border-bottom:none}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:var(--soft)}
+  .key{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+  .pill{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px}
+  .pill.active{background:var(--okbg);color:var(--okink)}
+  .pill.blocked{background:var(--warnbg);color:var(--warnink)}
+  .pill.idle{background:var(--amberbg);color:var(--amberink)}
+  .rowbtn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer}
+  .rowbtn.block{color:var(--warnink);border-color:var(--warnline)}
+  .rowbtn.unblock{color:var(--okink)}
+  .empty{padding:34px;text-align:center;color:var(--sub);font-size:14px}
+
+  .scrim{position:fixed;inset:0;background:rgba(6,18,22,.5);display:none;place-items:center;padding:16px;z-index:40}
+  .scrim.show{display:grid}
+  .modal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;width:100%;max-width:560px;max-height:88vh;overflow:auto}
+  .modal h3{margin:0 0 4px;font-size:17px}
+  .modal .x{float:right;border:none;background:none;font-size:20px;color:var(--sub);cursor:pointer;line-height:1}
+  .kv{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .kv span:first-child{color:var(--sub)}
+  .sub{font-size:12.5px;color:var(--sub);margin:16px 0 6px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+  .ev{font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--line);display:flex;justify-content:space-between;gap:10px}
+  .keybox{display:flex;gap:8px;margin-top:8px}
+  .keybox input{font-family:ui-monospace,monospace;font-weight:700;letter-spacing:.04em}
+  .copy{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:0 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+  .copy.done{color:var(--okink);border-color:var(--okink)}
+  .fab{display:inline-flex;align-items:center;gap:7px;background:var(--teal);color:#042;border:none;border-radius:10px;padding:9px 15px;font-weight:800;font-size:13.5px;cursor:pointer}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+  .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .chip:hover{border-color:var(--teal)}
+  .hint{font-size:12px;color:var(--sub);margin-top:5px}
+  .loading{padding:40px;text-align:center;color:var(--sub)}
+  .spin{display:inline-block;width:18px;height:18px;border:2.5px solid var(--line);border-top-color:var(--teal);border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px;margin-right:8px}
+  @keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="loginwrap">
+    <div class="logo"><span class="dot">◆</span> DPA Software</div>
+    <div class="card" style="margin-top:16px">
+      <h1 id="authTitle">Admin sign in</h1>
+      <p class="lead" id="authLead">The private control panel for your licenses.</p>
+      <form id="authForm">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password" required minlength="6">
+        <button class="primary" id="authBtn" type="submit">Sign in</button>
+      </form>
+      <div class="msg" id="authMsg"></div>
+      <button class="linkbtn" id="toggleAuth">First time? Create the admin account</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:14px">The very first account created becomes the owner/admin. No one else can see this data.</p>
+  </div>
+</div>
+
+<div id="app">
+  <div class="top">
+    <div class="logo"><span class="dot">◆</span> DPA Admin</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span class="who" id="who"></span>
+      <button class="ghost" id="refresh">Refresh</button>
+      <button class="ghost" id="logout">Sign out</button>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="bar">
+    <h2>Doctors &amp; licenses</h2>
+    <div style="display:flex;gap:10px;align-items:center">
+      <input class="search" id="search" type="text" placeholder="Search name or key…">
+      <button class="fab" id="newBtn">+ New license</button>
+    </div>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr>
+        <th>Doctor</th><th>Key</th><th>Status</th><th>Devices</th><th>Expires</th><th>Last seen</th><th>Location</th><th></th>
+      </tr></thead>
+      <tbody id="rows"><tr><td colspan="8" class="loading"><span class="spin"></span>Loading…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="scrim" id="detailScrim"><div class="modal" id="detailModal"></div></div>
+
+<div class="scrim" id="newScrim">
+  <div class="modal">
+    <button class="x" data-close="newScrim">&times;</button>
+    <h3>New license</h3>
+    <p class="hint">A unique key is generated automatically. Send it to the doctor.</p>
+    <form id="newForm">
+      <label>Doctor name</label>
+      <input id="nName" type="text" required placeholder="Dr. …">
+      <label>Contact (phone or email) — optional</label>
+      <input id="nContact" type="text">
+      <label>Devices allowed</label>
+      <input id="nMax" type="number" min="1" max="10" value="1">
+      <label>Validity — how long this licence lasts</label>
+      <input id="nExp" type="date">
+      <div class="chips" id="nExpChips">
+        <button class="chip" type="button" data-m="1">1 month</button>
+        <button class="chip" type="button" data-m="3">3 months</button>
+        <button class="chip" type="button" data-m="6">6 months</button>
+        <button class="chip" type="button" data-m="12">1 year</button>
+        <button class="chip" type="button" data-never="1">Lifetime</button>
+      </div>
+      <label>Notes — optional</label>
+      <textarea id="nNotes"></textarea>
+      <button class="primary" id="nBtn" type="submit">Create license</button>
+    </form>
+    <div class="msg" id="newMsg"></div>
+    <div id="newResult" style="display:none">
+      <div class="sub">License created ✓ — send this key to the doctor</div>
+      <div class="keybox"><input id="newKey" type="text" readonly><button class="copy" id="copyKey">Copy</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPA_URL  = "https://qwpljysmhfdcekcauadd.supabase.co";
+const SUPA_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF3cGxqeXNtaGZkY2VrY2F1YWRkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODYyNjMsImV4cCI6MjExMjE2MjI2M30.nUKlfrwgb8gtE33HQan2CYXQFXwAI2csiWbawXThDM8";
+
+const $ = (id) => document.getElementById(id);
+let mode = "signin";
+let DATA = { licenses: [], devices: [], events: [] };
+let session = null; // { access_token, refresh_token }
+
+try { const s = localStorage.getItem("dpa_admin_session"); if (s) session = JSON.parse(s); } catch {}
+
+const ymd = (d) => new Date(d).toISOString().slice(0,10);
+function plusMonths(n){ const d = new Date(); d.setMonth(d.getMonth()+n); return ymd(d); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function showMsg(id, text, kind){ const el=$(id); el.textContent=text; el.className="msg"+(kind?(" "+kind):""); if(!kind) el.style.display="none"; }
+
+/* --------------------------- Supabase REST/Auth via plain fetch --------------------------- */
+async function authPost(path, body){
+  const r = await fetch(`${SUPA_URL}/auth/v1/${path}`, {
+    method:"POST",
+    headers:{ "Content-Type":"application/json", apikey: SUPA_ANON },
+    body: JSON.stringify(body),
+  });
+  const j = await r.json().catch(()=> ({}));
+  return { ok: r.ok, status: r.status, data: j };
+}
+async function refreshToken(){
+  if (!session || !session.refresh_token) return false;
+  const r = await authPost("token?grant_type=refresh_token", { refresh_token: session.refresh_token });
+  if (r.ok && r.data.access_token){ setSession(r.data); return true; }
+  return false;
+}
+function setSession(d){
+  session = { access_token: d.access_token, refresh_token: d.refresh_token, email: (d.user && d.user.email) || (session && session.email) };
+  try { localStorage.setItem("dpa_admin_session", JSON.stringify(session)); } catch {}
+}
+function clearSession(){ session=null; try{ localStorage.removeItem("dpa_admin_session"); }catch{} }
+
+// REST call with bearer; auto-refresh once on 401.
+async function rest(path, opts={}, retry=true){
+  const headers = Object.assign({
+    apikey: SUPA_ANON,
+    Authorization: "Bearer " + (session ? session.access_token : SUPA_ANON),
+  }, opts.headers || {});
+  const r = await fetch(`${SUPA_URL}/rest/v1/${path}`, Object.assign({}, opts, { headers }));
+  if (r.status === 401 && retry && await refreshToken()) return rest(path, opts, false);
+  const text = await r.text();
+  let data = null; try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+  return { ok: r.ok, status: r.status, data };
+}
+
+/* ------------------------------------- auth ------------------------------------- */
+$("toggleAuth").onclick = () => {
+  mode = mode === "signin" ? "signup" : "signin";
+  const signup = mode === "signup";
+  $("authTitle").textContent = signup ? "Create admin account" : "Admin sign in";
+  $("authLead").textContent  = signup ? "This is a one-time setup. The first account becomes the owner." : "The private control panel for your licenses.";
+  $("authBtn").textContent   = signup ? "Create account" : "Sign in";
+  $("toggleAuth").textContent= signup ? "Already have an account? Sign in" : "First time? Create the admin account";
+  $("pw").autocomplete = signup ? "new-password" : "current-password";
+  showMsg("authMsg", "", null);
+};
+
+$("authForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const email = $("email").value.trim();
+  const password = $("pw").value;
+  $("authBtn").disabled = true;
+  showMsg("authMsg", "", null);
+  try {
+    let res;
+    if (mode === "signup") res = await authPost("signup", { email, password });
+    else res = await authPost("token?grant_type=password", { email, password });
+
+    if (!res.ok || res.data.error || res.data.code) {
+      const m = res.data.error_description || res.data.msg || res.data.error || res.data.message || "Could not sign in.";
+      showMsg("authMsg", prettyErr(String(m)), "err");
+      $("authBtn").disabled = false;
+      return;
+    }
+    if (!res.data.access_token) {
+      // email confirmation is on (shouldn't be) — tell them to confirm
+      showMsg("authMsg", "Account created. Check your email to confirm it, then sign in.", "ok");
+      mode = "signin"; $("authBtn").textContent = "Sign in"; $("authTitle").textContent = "Admin sign in"; $("authBtn").disabled = false;
+      return;
+    }
+    setSession(res.data);
+    await afterLogin();
+  } catch (err) {
+    showMsg("authMsg", "Could not reach the server. Check your internet connection and try again.", "err");
+    $("authBtn").disabled = false;
+  }
+};
+
+function prettyErr(m){
+  if (/invalid.*grant|invalid login|credentials/i.test(m)) return "Wrong email or password.";
+  if (/already registered|already been/i.test(m)) return "That email already has an account. Sign in instead.";
+  if (/confirm/i.test(m)) return "Please confirm your email first (check your inbox).";
+  return m;
+}
+
+async function afterLogin(){
+  const r = await rest("rpc/is_admin", { method:"POST", headers:{ "Content-Type":"application/json" }, body:"{}" });
+  if (!r.ok) { showMsg("authMsg", "Signed in, but could not verify admin access.", "err"); $("authBtn").disabled=false; return; }
+  if (r.data !== true) {
+    showMsg("authMsg", "This account is not the admin. Only the owner account can view this panel.", "err");
+    clearSession(); $("authBtn").disabled=false;
+    return;
+  }
+  $("who").textContent = (session && session.email) || "";
+  $("login").style.display = "none";
+  $("app").style.display = "block";
+  await loadAll();
+}
+
+$("logout").onclick = () => { clearSession(); location.reload(); };
+$("refresh").onclick = () => loadAll();
+
+/* ------------------------------------- data ------------------------------------- */
+async function loadAll(){
+  $("rows").innerHTML = '<tr><td colspan="8" class="loading"><span class="spin"></span>Loading…</td></tr>';
+  const [lic, dev, ev] = await Promise.all([
+    rest("licenses?select=*&order=created_at.desc"),
+    rest("devices?select=*"),
+    rest("usage_events?select=*&order=at.desc&limit=500"),
+  ]);
+  if (!lic.ok){ $("rows").innerHTML = '<tr><td colspan="8" class="empty">'+esc((lic.data&&lic.data.message)||"Could not load data.")+'</td></tr>'; return; }
+  DATA = { licenses: lic.data||[], devices: (dev.data)||[], events: (ev.data)||[] };
+  renderStats(); renderRows();
+}
+
+const devOf = (lid) => DATA.devices.filter(d => d.license_id === lid);
+const evOf  = (lid) => DATA.events.filter(e => e.license_id === lid);
+function lastSeenOf(lid){ const ds = devOf(lid).map(d=>d.last_seen).filter(Boolean).sort(); return ds.length? ds[ds.length-1] : null; }
+function fmtWhen(iso){
+  if(!iso) return "—";
+  const d=new Date(iso), diff=(Date.now()-d.getTime())/1000;
+  if (diff<90) return "just now";
+  if (diff<3600) return Math.round(diff/60)+" min ago";
+  if (diff<86400) return Math.round(diff/3600)+" h ago";
+  if (diff<86400*7) return Math.round(diff/86400)+" d ago";
+  return d.toLocaleDateString();
+}
+function locOf(lid){
+  const d = devOf(lid).filter(x=>x.last_seen).sort((a,b)=> (a.last_seen<b.last_seen?1:-1))[0];
+  if(!d) return "—";
+  const parts=[d.last_city,d.last_country].filter(Boolean);
+  return parts.length? parts.join(", ") : (d.last_ip||"—");
+}
+function renderStats(){
+  const L=DATA.licenses;
+  const active=L.filter(l=>l.status==="active").length, blocked=L.filter(l=>l.status==="blocked").length;
+  const weekAgo=Date.now()-7*86400*1000;
+  const checkins=DATA.events.filter(e=>e.type==="heartbeat" && new Date(e.at).getTime()>weekAgo).length;
+  $("stats").innerHTML=[
+    ["Doctors",L.length,""],["Active",active,"ok"],["Blocked",blocked,blocked?"warn":""],
+    ["Devices",DATA.devices.length,""],["Check-ins (7d)",checkins,""],
+  ].map(([l,n,c])=>`<div class="stat"><div class="n ${c}">${n}</div><div class="l">${l}</div></div>`).join("");
+}
+function statusPill(l){
+  if (l.status==="blocked") return '<span class="pill blocked">Blocked</span>';
+  if (l.expires_at && new Date(l.expires_at)<new Date()) return '<span class="pill idle">Expired</span>';
+  if (!lastSeenOf(l.id)) return '<span class="pill idle">Not activated</span>';
+  return '<span class="pill active">Active</span>';
+}
+function renderRows(){
+  const q=$("search").value.trim().toLowerCase();
+  let L=DATA.licenses;
+  if(q) L=L.filter(l=>(l.doctor_name||"").toLowerCase().includes(q)||(l.key||"").toLowerCase().includes(q));
+  if(!L.length){ $("rows").innerHTML='<tr><td colspan="8" class="empty">No licenses yet. Click “+ New license” to create the first one.</td></tr>'; return; }
+  $("rows").innerHTML=L.map(l=>{
+    const n=devOf(l.id).length, max=l.max_devices??1, blocked=l.status==="blocked";
+    const btn=blocked?`<button class="rowbtn unblock" data-act="unblock" data-id="${l.id}">Unblock</button>`
+                     :`<button class="rowbtn block" data-act="block" data-id="${l.id}">Block</button>`;
+    return `<tr data-id="${l.id}">
+      <td><b>${esc(l.doctor_name||"—")}</b></td>
+      <td class="key">${esc(l.key)}</td>
+      <td>${statusPill(l)}</td>
+      <td>${n}/${max}</td>
+      <td>${l.expires_at? new Date(l.expires_at).toLocaleDateString() : "Never"}</td>
+      <td>${fmtWhen(lastSeenOf(l.id))}</td>
+      <td>${esc(locOf(l.id))}</td>
+      <td style="text-align:right">${btn}</td>
+    </tr>`;
+  }).join("");
+  $("rows").querySelectorAll("button[data-act]").forEach(b=>b.onclick=async(e)=>{
+    e.stopPropagation(); b.disabled=true;
+    const r=await rest(`licenses?id=eq.${b.dataset.id}`, { method:"PATCH", headers:{ "Content-Type":"application/json", Prefer:"return=minimal" }, body: JSON.stringify({ status: b.dataset.act==="block"?"blocked":"active" }) });
+    if(!r.ok) alert((r.data&&r.data.message)||"Update failed"); else await loadAll();
+  });
+  $("rows").querySelectorAll("tr[data-id]").forEach(tr=>tr.onclick=()=>openDetail(tr.dataset.id));
+}
+$("search").oninput = renderRows;
+
+/* ------------------------------------- detail ------------------------------------- */
+function openDetail(id){
+  const l=DATA.licenses.find(x=>x.id===id); if(!l) return;
+  const ds=devOf(id), es=evOf(id).slice(0,25);
+  const devHtml = ds.length ? ds.map(d=>`
+    <div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px">
+      <div class="kv"><span>Device</span><span>${esc(d.label||d.os||"device")} ${d.app_version?("· v"+esc(d.app_version)):""}</span></div>
+      <div class="kv"><span>Fingerprint</span><span class="key">${esc((d.device_hash||"").slice(0,16))}…</span></div>
+      <div class="kv"><span>Last seen</span><span>${fmtWhen(d.last_seen)}</span></div>
+      <div class="kv"><span>Location / IP</span><span>${esc([d.last_city,d.last_country].filter(Boolean).join(", ") || d.last_ip || "—")}</span></div>
+    </div>`).join("") : '<div class="hint">No device activated this license yet.</div>';
+  const evHtml = es.length ? es.map(e=>`<div class="ev"><span>${esc(e.type)}</span><span>${fmtWhen(e.at)}</span></div>`).join("") : '<div class="hint">No activity yet.</div>';
+  $("detailModal").innerHTML=`
+    <button class="x" data-close="detailScrim">&times;</button>
+    <h3>${esc(l.doctor_name||"—")}</h3>
+    <div class="hint">${statusPill(l)} &nbsp; <span class="key">${esc(l.key)}</span></div>
+    <div class="kv" style="margin-top:12px"><span>Contact</span><span>${esc(l.contact||"—")}</span></div>
+    <div class="kv"><span>Devices allowed</span><span>${l.max_devices??1}</span></div>
+    <div class="kv"><span>Created</span><span>${l.created_at? new Date(l.created_at).toLocaleDateString():"—"}</span></div>
+    ${l.notes?`<div class="kv"><span>Notes</span><span>${esc(l.notes)}</span></div>`:""}
+    <div class="sub">Validity</div>
+    <div class="hint" style="margin-bottom:8px">Now: <b>${l.expires_at? new Date(l.expires_at).toLocaleDateString():"Never expires"}</b></div>
+    <input id="dExp" type="date" value="${l.expires_at? ymd(l.expires_at):""}">
+    <div class="chips">
+      <button class="chip" data-m="1">+1 month</button>
+      <button class="chip" data-m="3">+3 months</button>
+      <button class="chip" data-m="6">+6 months</button>
+      <button class="chip" data-m="12">+1 year</button>
+      <button class="chip" data-never="1">Never</button>
+    </div>
+    <button class="rowbtn" id="dExpSave" style="margin-top:12px">Save validity</button>
+    <div class="sub">Devices (${ds.length})</div>${devHtml}
+    <div class="sub">Recent activity</div>${evHtml}
+    <div style="display:flex;gap:10px;margin-top:16px">
+      ${l.status==="blocked"?`<button class="rowbtn unblock" id="dAct">Unblock license</button>`:`<button class="rowbtn block" id="dAct">Block license</button>`}
+      <button class="rowbtn" id="dDel" style="color:var(--warnink)">Delete</button>
+    </div>`;
+  $("detailScrim").classList.add("show");
+  $("dAct").onclick=async()=>{
+    const r=await rest(`licenses?id=eq.${l.id}`, { method:"PATCH", headers:{ "Content-Type":"application/json", Prefer:"return=minimal" }, body: JSON.stringify({ status: l.status==="blocked"?"active":"blocked" }) });
+    if(!r.ok) alert((r.data&&r.data.message)||"Update failed"); else { $("detailScrim").classList.remove("show"); await loadAll(); }
+  };
+  $("dDel").onclick=async()=>{
+    if(!confirm("Delete this license permanently? The doctor will lose access on the next check.")) return;
+    await rest(`usage_events?license_id=eq.${l.id}`, { method:"DELETE", headers:{ Prefer:"return=minimal" } });
+    await rest(`devices?license_id=eq.${l.id}`, { method:"DELETE", headers:{ Prefer:"return=minimal" } });
+    const r=await rest(`licenses?id=eq.${l.id}`, { method:"DELETE", headers:{ Prefer:"return=minimal" } });
+    if(!r.ok) alert((r.data&&r.data.message)||"Delete failed"); else { $("detailScrim").classList.remove("show"); await loadAll(); }
+  };
+  $("detailModal").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{ $("dExp").value = c.dataset.never? "" : plusMonths(parseInt(c.dataset.m,10)); });
+  $("dExpSave").onclick=async()=>{
+    const v=$("dExp").value;
+    const r=await rest(`licenses?id=eq.${l.id}`, { method:"PATCH", headers:{ "Content-Type":"application/json", Prefer:"return=minimal" }, body: JSON.stringify({ expires_at: v? new Date(v).toISOString():null }) });
+    if(!r.ok) alert((r.data&&r.data.message)||"Update failed"); else { $("detailScrim").classList.remove("show"); await loadAll(); }
+  };
+}
+
+/* ------------------------------------- new license ------------------------------------- */
+$("newBtn").onclick=()=>{ $("newForm").reset(); $("newForm").style.display="block"; $("newResult").style.display="none"; showMsg("newMsg","",null); $("nMax").value=1; $("newScrim").classList.add("show"); };
+function genKey(){
+  const al="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const g=()=>Array.from({length:4},()=>al[Math.floor(Math.random()*al.length)]).join("");
+  return "DPA-"+g()+"-"+g()+"-"+g();
+}
+$("newForm").onsubmit=async(e)=>{
+  e.preventDefault(); $("nBtn").disabled=true; showMsg("newMsg","",null);
+  const row={ key:genKey(), doctor_name:$("nName").value.trim(), contact:$("nContact").value.trim()||null,
+    max_devices:Math.max(1,parseInt($("nMax").value||"1",10)), expires_at:$("nExp").value? new Date($("nExp").value).toISOString():null,
+    notes:$("nNotes").value.trim()||null, status:"active" };
+  const r=await rest("licenses", { method:"POST", headers:{ "Content-Type":"application/json", Prefer:"return=minimal" }, body: JSON.stringify(row) });
+  $("nBtn").disabled=false;
+  if(!r.ok){ showMsg("newMsg",(r.data&&r.data.message)||"Could not create the license.","err"); return; }
+  $("newForm").style.display="none"; $("newResult").style.display="block"; $("newKey").value=row.key;
+  await loadAll();
+};
+$("copyKey").onclick=async()=>{ const t=$("newKey"); try{ await navigator.clipboard.writeText(t.value);}catch{ t.select(); document.execCommand("copy"); } $("copyKey").textContent="Copied ✓"; $("copyKey").classList.add("done"); setTimeout(()=>{ $("copyKey").textContent="Copy"; $("copyKey").classList.remove("done"); },1400); };
+
+/* ------------------------------------- misc ------------------------------------- */
+$("nExpChips").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{ $("nExp").value = c.dataset.never? "" : plusMonths(parseInt(c.dataset.m,10)); });
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove("show"));
+document.querySelectorAll(".scrim").forEach(s=>s.onclick=(e)=>{ if(e.target===s) s.classList.remove("show"); });
+
+/* auto-login if a saved session exists */
+(async()=>{ if(session && session.access_token){ try{ await afterLogin(); }catch{} } })();
+</script>
+</body>
+</html>
