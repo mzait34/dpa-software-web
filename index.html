@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DPA Software</title>
-    <script type="module" crossorigin src="./assets/index-2ukPPwBq.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BWpyPLJI.css">
+    <script type="module" crossorigin src="./assets/index-CTGMA9GK.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BI2004p_.css">
   </head>
   <body>
     <header class="appbar">
@@ -525,6 +525,7 @@
             <button data-toolpanel="review" title="Review: Checks on the plan before it is made"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><span>Review</span></button>
             <button data-toolpanel="tracking" title="Progress check: Lay a follow-up scan on the plan and see which teeth are where they should be"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Progress check</span></button>
             <button data-toolpanel="analysis" title="Cast analysis: tooth size, arch width and length, space, occlusion; with a printed report"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19c0-9 3.5-14 8-14s8 5 8 14"/><path d="M7 19h10" stroke-dasharray="2 2"/></svg><span>Cast analysis</span></button>
+            <button data-toolpanel="photos" title="Photos: the case's photographs, their face and smile analysis, and the planned teeth on the smile"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photos</span></button>
           </div>
         </section>
       </div>
@@ -612,6 +613,12 @@
           <button id="btn-cast-pdf" class="primary" title="The whole analysis as a report: every measurement with its standard, pictures of the model with the measured points, methods and references">Export PDF</button>
         </section>
 
+        <section data-panel="photos" hidden>
+          <h2>Photos <button class="close" data-close>✕</button></h2>
+          <p class="muted small">Each photograph of the case. <b>Face analysis</b>: points and measurements of the face and smile. <b>Cast on photo</b>: the planned teeth on the smile, aligner by aligner; there the cast can be shown, hidden or faded.</p>
+          <div id="photos-module"></div>
+        </section>
+
         <section data-panel="tracking" hidden>
           <h2>Progress check <button class="close" data-close>✕</button></h2>
           <p class="muted small">Load a scan taken during treatment and say which aligner the patient is wearing. The scan is laid on the plan at that aligner, and each tooth is measured against where the plan has it.</p>
@@ -627,12 +634,23 @@
             <button id="btn-track-run" class="primary-inline">Compare with the plan</button>
             <button id="btn-track-clear">Clear</button>
           </div>
-          <label class="check"><input id="track-show" type="checkbox" checked /> Show the scan over the plan</label>
-          <div class="row">
-            <button id="btn-track-pdf">Save the report…</button>
-            <button id="btn-track-csv">Save the numbers…</button>
-          </div>
           <div id="track-results"></div>
+          <div id="track-after" hidden>
+            <div class="muted small">Show</div>
+            <div class="seg track-arch" role="group" aria-label="Arches shown">
+              <button data-arch="both" class="active" title="Both arches">Both</button>
+              <button data-arch="upper" title="Upper arch and its scan only">Upper</button>
+              <button data-arch="lower" title="Lower arch and its scan only">Lower</button>
+            </div>
+            <div class="track-layers" role="group" aria-label="Layers">
+              <label class="chip" title="The planned teeth at the aligner they were measured against"><input id="track-plan" type="checkbox" checked /><i id="track-key-plan"></i>Plan <span id="track-plan-at" class="muted"></span></label>
+              <label class="chip" title="The follow-up scan: where the teeth really are"><input id="track-show" type="checkbox" checked /><i id="track-key-scan"></i>Scan</label>
+              <label class="chip" title="The teeth at the start of treatment"><input id="track-initial" type="checkbox" /><i id="track-key-initial"></i>Initial</label>
+            </div>
+            <label class="inline" title="Solid at the right; slide left to see the plan through the scan">Scan see-through <input id="track-opacity" type="range" min="0.15" max="1" step="0.05" value="1" /></label>
+            <label class="check"><input id="track-tint" type="checkbox" /> Mark teeth behind (amber) or off track (red)</label>
+            <div class="row"><button id="btn-track-pdf" class="primary-inline">Write the report…</button></div>
+          </div>
         </section>
         <section data-panel="aux" hidden>
           <h2>Elastics &amp; buttons <button class="close" data-close>✕</button></h2>
@@ -901,6 +919,28 @@
         <div class="face-layout">
           <div class="face-stage"><canvas id="face-canvas"></canvas></div>
           <div class="face-side">
+            <div class="row seg face-modes" id="face-modes">
+              <button data-fmode="face" class="active" title="Points and measurements of the face and the smile">Face analysis</button>
+              <button data-fmode="cast" title="The cast put on the photograph: the planned teeth in the patient's own smile">Cast on photo</button>
+            </div>
+            <div id="face-cast" hidden>
+              <div class="row"><button id="sm-fit" class="primary" title="Find where the camera was from the teeth on the photograph (and the teal points, if placed)">Fit the cast</button><button id="sm-whole">Whole photograph</button></div>
+              <label class="block small" title="The retracted frontal photograph shows every tooth: the cast is fitted on it first, then the same teeth are looked for on the smile">Intraoral photograph <select id="sm-intra"></select></label>
+              <p id="sm-status" class="muted small"></p>
+              <div class="row seg" id="sm-modes">
+                <button data-smode="simulate" class="active" title="The planned teeth in place of the patient's">Plan</button>
+                <button data-smode="check" title="The cast's outline over the photograph: where it misses, the fit is wrong">Check fit</button>
+                <button data-smode="photo" title="The photograph as it was taken, without the plan">Original</button>
+              </div>
+              <div class="sm-stage">
+                <div class="row"><button id="sm-before">Before</button><button id="sm-play" title="Play the aligners">▶</button><button id="sm-after">After</button><span id="sm-stage-label" class="muted small"></span></div>
+                <input id="sm-stage" type="range" min="0" max="0" step="1" value="0" />
+              </div>
+              <label class="block small">Plan visibility <input id="sm-strength" type="range" min="0" max="100" value="100" /></label>
+              <p class="muted small">Drag to move the cast, Shift-drag to turn it, Alt-drag to roll it, scroll to size it. Points placed on the teeth in Face analysis are used by the fit.</p>
+              <p class="muted small">For showing the plan to the patient: a photograph has no depth, so this is a picture of the plan, not a measurement.</p>
+            </div>
+            <div id="face-analysis">
             <div class="row seg" id="face-views">
               <button data-fview="smile" title="Front, smiling: midlines, cant, smile arc, corridors, face heights">Smile</button>
               <button data-fview="rest" title="Front, lips at rest: incisor display, face heights, midlines">At rest</button>
@@ -911,6 +951,7 @@
             <table id="face-table" class="face-findings"></table>
             <p class="muted small" id="face-help">Drag any point to correct it. Orange points are found on the face; teal points are the teeth and are placed by you.</p>
             <ol id="face-points" class="face-points"></ol>
+            </div>
           </div>
         </div>
       </div>
@@ -932,7 +973,7 @@
           <h3>DPA Software</h3>
           <p>Clear aligner planning and design. <span id="about-version" class="muted"></span></p>
           <div class="row" id="about-update-row" hidden><button id="btn-check-update">Check for updates</button><span class="muted small" id="about-update-note"></span></div>
-          <p class="muted small">Cases, the aligners made and what the program has learned are kept on this computer only; nothing is sent anywhere. Use Save file for a backup of a case.</p>
+          <p class="muted small">Cases, the aligners made and what the program has learned are kept on this computer only; nothing is sent anywhere, except a report comment you choose to rephrase with AI. Use Save file for a backup of a case.</p>
           <p class="muted small">This program is a planning and design tool. It is not a certified medical device: check every plan and every aligner before it is used on a patient.</p>
         </section>
         <section data-setpanel="clinic" hidden>
@@ -945,6 +986,9 @@
           <label class="block">Website <input id="clinic-web" type="text" placeholder="www.example.com" /></label>
           <label class="block">Phone <input id="clinic-phone" type="text" placeholder="0100 000 0000" /></label>
           <p class="muted small">Printed on the patient's treatment video and on the reports, beside the logo; the website and phone in the head and foot of the progress report.</p>
+          <h3>AI for comments</h3>
+          <label class="block">AI key (Google Gemini) <input id="ai-key" type="password" placeholder="AIza…" autocomplete="off" /></label>
+          <p class="muted small">Lets <b>Rephrase with AI</b> in the progress report put your comment into clear English. A free key is made at aistudio.google.com (Get API key). The key stays on this computer. Only the comment you choose to rephrase is sent to Google, with the patient's name taken out; the scans, the plan and the patient's details are never sent.</p>
           <div id="clinic-preview" class="clinic-preview"></div>
           <h3>Sending a viewer as a link</h3>
           <p class="muted small">To send a link instead of a file, the viewer has to be put on a web page of the clinic's own. Give a GitHub repository with Pages turned on, and a token that may write to it. Both stay in this browser and are never sent anywhere but GitHub.</p>
@@ -1050,16 +1094,20 @@
         <label class="block">Doctor <input id="rep-doctor" type="text" placeholder="Name of the treating doctor" /></label>
         <label class="block">Result
           <select id="rep-result">
-            <option value="good">Good – proceeding to the next stage</option>
-            <option value="behind">Slightly behind – keep the current aligner longer</option>
+            <option value="good">Good – on track, or matching an earlier aligner</option>
+            <option value="behind">Slightly behind – more time or a step back</option>
             <option value="off">Off track – a new scan and a refinement</option>
           </select>
         </label>
-        <label class="block">What the report says <textarea id="rep-summary" rows="4"></textarea></label>
-        <label class="block">Your comment <span class="muted small">(optional, printed in the report)</span><textarea id="rep-comment" rows="4" placeholder="e.g. Please check the fit of aligner 10 on 13 and 23; chewies twice a day."></textarea></label>
-        <label class="check"><input id="rep-pictures" type="checkbox" checked /> Picture of each arch: the plan and the scan laid over each other</label>
-        <label class="check"><input id="rep-teeth" type="checkbox" checked /> Tooth-by-tooth readings on a second page</label>
-        <div class="row"><button id="btn-rep-save" class="primary-inline">Save the PDF</button><button id="btn-rep-cancel">Cancel</button></div>
+        <label class="block">Result line <input id="rep-title" type="text" /></label>
+        <label class="block">What the report says <span class="muted small">(words between ** are printed bold)</span><textarea id="rep-summary" rows="4"></textarea></label>
+        <label class="block">Step-by-step plan <span class="muted small">(one step a line)</span><textarea id="rep-steps" rows="4"></textarea></label>
+        <label class="block">Patient instructions <textarea id="rep-instructions" rows="3"></textarea></label>
+        <label class="block">Your comment <span class="muted small">(optional; write it in any words, Arabic too, and let the AI put it into clear English)</span><textarea id="rep-comment" rows="4" placeholder="e.g. Please check the fit of aligner 10 on 13 and 23."></textarea></label>
+        <div class="row"><button id="btn-rep-ai" title="Rewrites your comment in clear, polite English. Only the comment is sent, without the patient's name.">Rephrase with AI</button><button id="btn-rep-undo" hidden>Undo</button><span id="rep-ai-note" class="muted small"></span></div>
+        <label class="check"><input id="rep-pictures" type="checkbox" checked /> Pictures: the plan, the scan and the start laid over each other</label>
+        <label class="check"><input id="rep-teeth" type="checkbox" /> Tooth-by-tooth readings on a last page</label>
+        <div class="row"><button id="btn-rep-save" class="primary-inline">OK – Export the report</button><button id="btn-rep-cancel">Cancel</button></div>
       </div>
     </div>
     <div id="export-modal" class="modal" hidden>
