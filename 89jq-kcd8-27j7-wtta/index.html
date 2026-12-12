@@ -206,7 +206,7 @@ try { const s = localStorage.getItem("dpa_admin_session"); if (s) session = JSON
 const ymd = (d) => new Date(d).toISOString().slice(0,10);
 function plusMonths(n){ const d = new Date(); d.setMonth(d.getMonth()+n); return ymd(d); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
-function showMsg(id, text, kind){ const el=$(id); el.textContent=text; el.className="msg"+(kind?(" "+kind):""); if(!kind) el.style.display="none"; }
+function showMsg(id, text, kind){ const el=$(id); el.textContent=text; el.className="msg"+(kind?(" "+kind):""); el.style.display = kind ? "" : "none"; }
 
 /* --------------------------- Supabase REST/Auth via plain fetch --------------------------- */
 async function authPost(path, body){
