@@ -1,0 +1,30 @@
+toothnet.bin — the tooth segmentation network of DPA Software.
+
+Trained on the clinic's own labelled cases and on the Poseidon3D dataset:
+  Kubík, T. and Španěl, M., "Poseidon3D", Zenodo, record 15608906.
+  https://zenodo.org/records/15608906
+  Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0),
+  https://creativecommons.org/licenses/by/4.0/
+The scans were put in the network's frame and their labels reduced to a side
+and a place from the midline; no scan of the dataset is shipped, only weights
+learned from them.
+
+Root shapes (src/rootTemplates.ts) — the virtual roots drawn under the crowns.
+
+Adapted from BodyParts3D / Anatomography 4.3,
+  (c) The Database Center for Life Science (DBCLS),
+  licensed under Creative Commons Attribution-Share Alike 2.1 Japan (CC BY-SA 2.1 JP),
+  https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en
+  as packaged by OrganUI, https://github.com/organui/teeth-3d
+The root of each right-side permanent tooth (1 to 7, upper and lower) was cut from the
+model where its crown ends and put in a frame of its own (tools/roottemplates/build.py).
+These adapted root shapes are made available under the same licence, CC BY-SA 2.1 JP.
+No endorsement by DBCLS or OrganUI is implied.
+
+panonet.bin — the network that finds the teeth on a panoramic radiograph.
+
+Trained on "Teeth Segmentation on dental X-ray images" by Humans in the Loop
+(598 panoramic radiographs with every tooth outlined and numbered; the annotations
+are dedicated to the public domain, CC0 1.0):
+  https://www.kaggle.com/datasets/humansintheloop/teeth-segmentation-on-dental-x-ray-images
+No radiograph of the dataset is shipped, only weights learned from them.

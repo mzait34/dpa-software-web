@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DPA Software</title>
-    <script type="module" crossorigin src="./assets/index-DSntfc3M.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-dS4L6yYt.css">
+    <script type="module" crossorigin src="./assets/index-D7BnzX1q.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Byp69aiW.css">
   </head>
   <body>
     <header class="appbar">
@@ -51,6 +51,21 @@
         <div><span style="background:#2f6fd6"></span>Against fracture</div>
       </div>
       <div id="force-panel" class="legend force-panel" hidden></div>
+      <div id="pano-panel" class="float pano-panel" hidden>
+        <h2>Root angles from a panoramic <button id="pano-close" class="close" title="Close">×</button></h2>
+        <div class="pano-bar">
+          <label class="btn-like">Open image…<input id="pano-file" type="file" accept="image/*" hidden /></label>
+          <button id="pano-auto" title="The teeth are found on the radiograph and each one's long axis is drawn; look them over and click to correct any">Find the teeth</button>
+          <button id="pano-line">Bite line</button>
+          <label>Tooth <select id="pano-tooth"></select></label>
+          <label class="check" title="Tick when the image shows the patient's right on the right; a panoramic normally shows it on the left"><input id="pano-mirror" type="checkbox" /> Mirrored</label>
+          <button id="pano-clear">Clear tooth</button>
+        </div>
+        <div id="pano-hint" class="muted small"></div>
+        <div class="pano-stage"><canvas id="pano-canvas"></canvas></div>
+        <div id="pano-list" class="pano-list small"></div>
+        <div class="row"><button id="pano-apply" class="primary">Apply to the roots</button><span class="muted small">Sets each marked tooth's Root angle M/D. Teeth turn about their centres of resistance, so a planned tooth's path changes a little.</span></div>
+      </div>
       <div id="aligner-studio" class="float aligner-studio" hidden>
         <header class="as-head">
           <h2>Aligners</h2>
@@ -96,9 +111,9 @@
             <details class="as-sub"><summary>Fit, edge and mesh</summary>
               <div class="as-row" title="Space between the teeth and the inside of the aligner"><span>Offset</span><span class="as-in"><input id="dpa-offset" type="number" min="0" max="0.3" step="0.01" value="0.04" /> mm</span></div>
               <div class="as-row" title="Every space of the model too narrow for the aligner to follow is closed before the aligner is laid on it, as a lab blocks out a model: between neighbouring teeth, where a crown meets the gum, in a pit or a crack of the scan. A space is closed when a ball of about this radius cannot enter it; the open surfaces of the crowns are not changed. Lower, and the aligner follows the teeth further in between them; 0 closes nothing."><span>Block-out</span><span class="as-in"><input id="dpa-blockout" type="number" min="0" max="0.5" step="0.05" value="0.3" /> mm</span></div>
-              <div class="as-row" title="Space over the gum, more than over the teeth, so the aligner does not press on the gum"><span>Gum offset</span><span class="as-in"><input id="dpa-gum-offset" type="number" min="0" max="0.5" step="0.01" value="0.1" /> mm</span></div>
+              <div class="as-row" title="Space between the aligner and the gum. 0.05 mm by default, a touch more than over the teeth, so the aligner lies on the gum without pressing it; raise it to relieve the gum"><span>Gum offset</span><span class="as-in"><input id="dpa-gum-offset" type="number" min="0" max="0.5" step="0.01" value="0.05" /> mm</span></div>
               <div class="as-row" title="How far past the crowns the aligner reaches on the tongue / palate side (straight trimline)"><span>Lingual margin</span><span class="as-in"><input id="dpa-lingual" type="number" min="0.5" max="6" step="0.25" value="2" /> mm</span></div>
-              <div class="as-row" title="Tapered: the aligner built as one smooth surface, its wall kept whole to a rounded edge (takes longer). Round: a full round bead along the edge. Flat: the wall cut square along one smooth trim line. Chamfer: a 45-degree bevel."><span>Edge</span><span class="as-in"><select id="dpa-edge"><option value="tapered" selected>Tapered</option><option value="round">Round</option><option value="flat">Flat</option><option value="chamfer">Chamfer</option></select></span></div>
+              <div class="as-row" title="Tapered: the aligner built as one smooth surface, its wall narrowing over the last millimetre to a thin rounded edge that lies along the gum (takes longer). Round: a full round bead along the edge. Flat: the wall cut square along one smooth trim line. Chamfer: a 45-degree bevel."><span>Edge</span><span class="as-in"><select id="dpa-edge"><option value="tapered" selected>Tapered</option><option value="round">Round</option><option value="flat">Flat</option><option value="chamfer">Chamfer</option></select></span></div>
               <div class="as-row" title="Finer is smoother and slower"><span>Mesh</span><span class="as-in"><select id="dpa-res"><option value="0.25">Draft</option><option value="0.15" selected>Standard</option><option value="0.12">Fine</option><option value="0.1">Finest</option></select></span></div>
               <div class="as-row" title="Smooth: the finest surface, a larger file (about 40 MB at Standard). Smaller file: about half the size, a little less smooth."><span>Surface</span><span class="as-in"><select id="dpa-surface"><option value="smooth" selected>Smooth</option><option value="compact">Smaller file</option></select></span></div>
               <div class="as-row" title="The aligner's number, raised on the last molar, on whichever side has more room"><span>Number on aligner</span><span class="as-in"><select id="dpa-label"><option value="1" selected>On</option><option value="0">Off</option></select></span></div>
@@ -204,6 +219,8 @@
                 <div class="as-card"><h4>Thicker where it works</h4>
                             <label class="as-check" title="Thicker on the face each movement is pushed on"><input id="dpa-smart" type="checkbox" checked /> Thicker where it pushes <span class="as-in"><input id="dpa-push" type="number" min="0" max="0.6" step="0.05" value="0.25" /> mm</span></label>
                             <label class="as-check" title="A still tooth next to a moving one"><input id="dpa-anchor-on" type="checkbox" checked /> Thicker over anchor teeth <span class="as-in"><input id="dpa-anchor" type="number" min="0" max="0.6" step="0.05" value="0.15" /> mm</span></label>
+                            <label class="as-check" title="A tooth this aligner extrudes is held from under the bulge of its crown: the block-out is left off beside its cheek and tongue faces, so the aligner goes into the hollow where the crown meets the gum there. The aligner is tighter to seat and to take off over that tooth."><input id="dpa-grip-on" type="checkbox" checked /> Hold under the crown on extrusion, from <span class="as-in"><input id="dpa-grip" type="number" min="0" max="1" step="0.01" value="0.05" /> mm</span></label>
+                            <label class="as-check" title="On a tooth held for extrusion, the inside of the aligner is pressed in by this much in a band near the gum line, only where the crown faces the gum (under its bulge), on the cheek and tongue sides. There the pressure pulls the tooth out of the gum. A tooth with no bulge gets little or none: it needs an attachment."><input id="dpa-grip-press-on" type="checkbox" /> Press in under the bulge, by <span class="as-in"><input id="dpa-grip-press" type="number" min="0" max="0.3" step="0.01" value="0.1" /> mm</span></label>
                             <label class="as-check" title="An aligner cracks along the incisal edges of the front teeth and over the biting surfaces of the second premolars and second molars: the wall is made thicker there"><input id="dpa-fracture-on" type="checkbox" checked /> Avoid fracture: incisal edges, 5s and 7s <span class="as-in"><input id="dpa-fracture" type="number" min="0" max="0.5" step="0.05" value="0.15" /> mm</span></label>
                             </div>
                             <div class="as-card"><h4>Pressure points <span>on teeth that rotate</span></h4>
@@ -374,25 +391,30 @@
           </div>
 
           </details>
-          <details class="drawer"><summary>Trim</summary>
+          <details class="drawer" id="trim-drawer"><summary>Trim</summary>
           <div class="tabs mk-tabs"><button data-trimarch="upper">Upper</button><button data-trimarch="lower" class="active">Lower</button></div>
+          <div class="row"><button id="btn-auto-trim" class="primary-inline" title="Finds the teeth and keeps only the gum next to them: lip, cheek and tongue the scanner caught are cut away">Auto trim</button></div>
+          <label class="slider">Gum kept (upper) <input id="autotrim-upper" type="range" min="3" max="20" step="0.5" value="10" /><output></output> mm</label>
+          <label class="slider">Gum kept (lower) <input id="autotrim-lower" type="range" min="3" max="20" step="0.5" value="5" /><output></output> mm</label>
           <div class="tabs trim-tools">
-            <button data-trimtool="plane" class="active" title="Cut everything below a level plane">Plane</button>
-            <button data-trimtool="line" title="Drag a straight line across the model">Line</button>
+            <button data-trimtool="line" class="active" title="Drag a straight line across the model: it cuts as soon as you let go">Line</button>
             <button data-trimtool="lasso" title="Draw around the part to remove">Lasso</button>
             <button data-trimtool="curve" title="Click points around the arch; the curve follows the surface">Curve</button>
+            <button data-trimtool="plane" class="adv" title="Cut everything below a level plane">Level</button>
           </div>
-          <div data-trimpanel="plane">
+          <div data-trimpanel="plane" hidden>
             <p class="muted small">Cut away everything below a level plane (the scan's ragged edge, tongue, palate).</p>
             <label class="slider">Cut height <input id="trim-height" type="range" min="0" max="1" step="0.005" value="0.25" /><output></output> mm</label>
             <div class="row"><button id="btn-trim">Apply trim</button></div>
           </div>
-          <div data-trimpanel="line" hidden>
-            <p class="muted small">Drag a straight line across the model. The part shown in red is cut off along the line (a clean, straight cut through the whole model).</p>
+          <div data-trimpanel="line">
+            <p class="muted small">Drag a straight line across the model: the smaller side is cut off as soon as you let go. Ctrl+Z puts it back.</p>
+            <p class="muted small"><b>Turn the scan with the right mouse button</b> (Shift + right drag moves it, the wheel zooms).</p>
             <div class="row"><button id="btn-trim-flip">Flip side</button><button id="btn-trim-apply" class="primary-inline">Cut</button><button id="btn-trim-cancel">Cancel</button></div>
           </div>
           <div data-trimpanel="lasso" hidden>
-            <p class="muted small">Draw around the part to remove (hold the mouse button and draw). Red is removed, through the whole model.</p>
+            <p class="muted small">Draw around the part to remove, holding the mouse button: it is removed as soon as you let go. Ctrl+Z puts it back.</p>
+            <p class="muted small"><b>Turn the scan with the right mouse button</b> (Shift + right drag moves it, the wheel zooms).</p>
             <label class="check"><input id="lasso-keep" type="checkbox" /> Keep only what is inside instead</label>
             <div class="row"><button id="btn-lasso-apply" class="primary-inline">Remove</button><button id="btn-lasso-cancel">Cancel</button></div>
           </div>
@@ -419,6 +441,7 @@
           <details class="drawer"><summary>Base</summary>
           <label class="slider">Base height <input id="base-depth" type="range" min="1" max="15" step="0.5" value="4" /><output></output> mm</label>
           <label class="check"><input id="base-flat" type="checkbox" checked /> Cut the ragged edge flat first</label>
+          <label class="check"><input id="base-auto" type="checkbox" checked /> Add the base by itself when the teeth are accepted</label>
           <div class="row"><button id="btn-base">Create base</button><button id="btn-scan-undo">Undo scan edit</button></div>
           <div id="autosave-state" class="muted small"></div>
           </details>
@@ -464,20 +487,25 @@
             <button data-editarch="upper">Upper</button>
             <button data-editarch="lower">Lower</button>
           </div>
-          <h3>Tool</h3>
-          <div class="seg-tools" role="toolbar" aria-label="Outline tools">
-            <button data-tool="select" class="active" title="Click a tooth to select it, drag to turn the model (S)">Select</button>
+          <h3>Edit the line</h3>
+          <div class="line-tools" role="toolbar" aria-label="Line tools">
+            <button data-tool="select" class="active" title="Take hold of a tooth's line and drag it to where it belongs (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16c3-7 6-9 8-9s5 2 8 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7" r="2.6" fill="currentColor"/><path d="M12 11v8m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Move line</b><span>drag the line itself</span></button>
+            <button data-tool="smooth" title="Rub the circle along a jagged stretch of line to even it out (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l3-3 3 4 3-5 3 4 3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/><path d="M3 17c4-4 14-4 18 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><b>Smooth</b><span>rub along the line</span></button>
+          </div>
+          <label class="slider">Size <input id="brush-radius" type="range" min="0.3" max="5" step="0.1" value="1.2" /><output></output> mm</label>
+          <p class="muted small" id="tool-hint">Point at a tooth's line: a dot shows where you hold it. Drag to move it, let go to leave it. Dragging anywhere else turns the model. Double-click a tooth to edit it alone.</p>
+          <details class="drawer"><summary>Paint tools</summary>
+          <div class="seg-tools" role="toolbar" aria-label="Paint tools">
             <button data-tool="brush" title="Paint faces onto the chosen tooth (B)">Brush</button>
             <button data-tool="erase" title="Paint back to gingiva (E)">Eraser</button>
             <button data-tool="fill" title="Click a crown to grow a region until the gum margin (F)">Fill</button>
             <button data-tool="split" title="Two teeth segmented as one: click the groove between them to cut the tooth in two (K)">Split</button>
-            <button data-tool="curve" title="Drag the circle along the selected tooth's margin to push it in or out (C)">Sculpt</button>
-            <button data-tool="smooth" title="Hold the circle over a ragged part of the margin to even it out (M)">Smooth</button>
           </div>
-          <p class="muted small">Select: click a tooth on the model to pick it, drag to turn the model. Brush / Eraser: drag to paint. Sculpt / Smooth: drag the circle along the selected tooth's margin to move it or even it out. With any tool, right-drag turns the model and Alt+click picks a tooth.</p>
-          <label class="slider">Brush size <input id="brush-radius" type="range" min="0.3" max="5" step="0.1" value="1.2" /><output></output> mm</label>
+          <p class="muted small">For a tooth that was missed or two teeth joined as one. Pick the tooth number below, then paint. Right-drag turns the model.</p>
+          </details>
           <label class="slider adv">Fill edge angle <input id="fill-angle" type="range" min="5" max="80" step="1" value="35" /><output></output>°</label>
           <label class="check adv"><input id="brush-protect" type="checkbox" checked /> Don't overwrite other teeth</label>
+          <div id="seg-check" class="seg-check" hidden></div>
           <h3>Tooth</h3>
           <div id="tooth-grid"></div>
           <div class="row">
@@ -489,7 +517,7 @@
           <label class="check"><input id="show-outlines" type="checkbox" checked /> Tooth outlines</label>
           <label class="check" title="Tints the scan by how concave it is: the deepest line is the free gingival margin, where the crown turns into the gum"><input id="show-crease" type="checkbox" /> Show the gingival crease</label>
           <label class="slider">Border width <input id="outline-width" type="range" min="0.04" max="0.5" step="0.02" value="0.18" /><output></output> mm</label>
-          <div class="seg scheme-seg" role="group" aria-label="Colours"><button data-scheme="arch" class="active" title="Every tooth of an arch in one colour, as ArchForm shows it: the border tells them apart">One colour per arch</button><button data-scheme="tooth" title="Each tooth its own colour">Colour per tooth</button></div>
+          <div class="seg scheme-seg" role="group" aria-label="Colours"><button data-scheme="arch" class="active" title="Every tooth of an arch in one colour: the border tells them apart">One colour per arch</button><button data-scheme="tooth" title="Each tooth its own colour">Colour per tooth</button></div>
           <p id="outline-note" class="muted small" hidden></p>
           </details>
           <details class="drawer"><summary>Whole arch</summary>
@@ -503,9 +531,8 @@
 
         <section class="step-panel" data-step="verify" hidden>
           <h2>5 · Numbering</h2>
-          <p class="small">Check the numbers on the crowns. If a tooth is missing, click its place in the chart (✕) and the teeth behind it renumber.</p>
-          <div id="verify-chart"></div>
-          <button id="btn-build" class="primary">Accept · go to planning</button>
+          <p class="small">Check the numbers on the crowns against the chart at the bottom. A teal tile is a tooth that is there; click one that is not to mark it missing, and the teeth behind it renumber. Then Accept.</p>
+
         </section>
 
         <section class="step-panel" data-step="plan" hidden>
@@ -523,6 +550,7 @@
             <button data-toolpanel="attachments" title="Attachments on every tooth, and the clinic's own shapes"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3c3-1.5 7-1.5 10 0 2 4 2 9 0 14-1 3-2.5 4-5 4s-4-1-5-4C5 12 5 7 7 3z"/><rect x="10" y="8" width="4" height="5" rx="1" fill="currentColor" stroke="none"/></svg><span>Attachments</span></button>
             <button data-toolpanel="contacts" title="Contacts &amp; IPR: Contacts between teeth, and where to strip (IPR)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16M20 4v16"/><path d="M8 12h8M8 12l3-3M8 12l3 3M16 12l-3-3M16 12l-3 3"/></svg><span>Contacts &amp; IPR</span></button>
             <button data-toolpanel="extract" title="Extraction: Take teeth out of the plan and add pontics"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4c2.5-1 5.5-1 8 0 1.5 4 1 8 0 11-.8 2-1.8 5-4 5s-3.2-3-4-5C7 12 6.5 8 8 4z"/><path d="M9.5 9l5 5M14.5 9l-5 5"/></svg><span>Extraction</span></button>
+            <button id="btn-pano-menu" title="Panoramic: open the patient's panoramic radiograph and mark each tooth's long axis; the roots take their lean along the arch from it"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M6 13c2-2.5 10-2.5 12 0"/><path d="M9 11.6v3M12 11.2v3.4M15 11.6v3"/></svg><span>Panoramic</span></button>
             <button data-toolpanel="blockout" title="Between two teeth: block out the space under the aligner, or lay a bar on the aligner"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5c2-1 4-1 5 0v14c-1 1-3 1-5 0z"/><path d="M14 5c1-1 3-1 5 0v14c-2 1-4 1-5 0z"/><rect x="10" y="7" width="4" height="10" fill="currentColor" stroke="none"/></svg><span>Block out &amp; bar</span></button>
             <button data-toolpanel="aux" title="Elastics, buttons and cut-outs"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="12" r="3.5"/><circle cx="17" cy="12" r="3.5"/></svg><span>Elastics</span></button>
             <h6>Check</h6>
@@ -551,7 +579,7 @@
           <div class="row">
             <button id="btn-ipr-apply">Apply suggested IPR</button>
             <button id="btn-ipr-clear">Clear IPR</button>
-            <button id="btn-ipr-remove" title="Bring every neighbouring pair into contact (no IPR, no gaps), as ArchForm's Remove IPR/Gap">Remove IPR/Gap</button>
+            <button id="btn-ipr-remove" title="Bring every neighbouring pair into contact (no IPR, no gaps)">Remove IPR/Gap</button>
           </div>
           <div id="contacts" class="findings"></div>
         </section>
@@ -748,6 +776,7 @@
           </div>
           <div id="root-info" class="muted small"></div>
           <div class="row"><button id="btn-root-reset">Default root</button><button id="btn-cr-reset" hidden>Put the CR back on the root</button></div>
+          <div class="row"><button id="btn-root-pano" title="Mark each tooth's long axis on a panoramic radiograph; its lean along the arch (mesial or distal) is given to the root. A panoramic cannot show the lean toward the cheek or the tongue.">Root angles from a panoramic…</button></div>
         </details>
         <div id="att-panel" data-rt="att">
           <p class="att-step"><b>1</b> Choose the shape</p>
@@ -772,6 +801,29 @@
           <button id="btn-edit-axes" title="Correct this tooth's axes: the directions its movements are measured in">Edit tooth axes</button>
           <button id="btn-reset-all" class="adv">Reset all teeth</button>
         </div>
+      </div>
+
+      <div id="tooth-edit-bar" class="float" role="group" aria-label="Edit one tooth" hidden>
+        <b class="te-name"></b>
+        <button data-tetool="select" title="Drag the line itself">Move line</button>
+        <button data-tetool="smooth" title="Rub along the line to even it">Smooth</button>
+        <button id="btn-done-tooth" class="primary" title="Close this tooth (Enter)">Done editing tooth</button>
+      </div>
+      <div id="verify-bar" class="float" role="group" aria-label="Tooth numbering">
+        <div class="vb-title"><b>Tooth numbering</b><span class="muted small">Click a tooth to mark it missing; click again to bring it back.</span></div>
+        <div class="vb-body"><div id="verify-chart"></div><button id="btn-build" class="primary">Accept</button></div>
+      </div>
+      <div id="orient-bar" class="float orientbar" role="toolbar" aria-label="Orient the scans">
+        <button id="btn-orient-auto2" class="primary-inline" title="Level the teeth on the occlusal plane and face the front teeth forward">Auto-orient</button>
+        <span class="vb-sep" aria-hidden="true"></span>
+        <button data-turn="pitch" data-deg="-90" title="Tip the case forward 90°"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16" opacity=".35"/><path d="M12 5a7 7 0 1 0 6.3 4"/><path d="M18.5 4.5v4.6h-4.6"/></svg></button>
+        <button data-turn="pitch" data-deg="90" title="Tip the case back 90°"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16" opacity=".35"/><path d="M12 5a7 7 0 1 1-6.3 4"/><path d="M5.5 4.5v4.6h4.6"/></svg></button>
+        <button data-turn="yaw" data-deg="90" title="Turn the case left 90°"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18" opacity=".35"/><path d="M19 12a7 3.5 0 1 1-4-3.2"/><path d="M14 6.2l1.2 2.7-2.9.6"/></svg></button>
+        <button data-turn="yaw" data-deg="-90" title="Turn the case right 90°"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18" opacity=".35"/><path d="M5 12a7 3.5 0 1 0 4-3.2"/><path d="M10 6.2l-1.2 2.7 2.9.6"/></svg></button>
+        <button data-turn="roll" data-deg="90" title="Roll the case 90° anticlockwise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2-5"/><path d="M4.5 3.5v4.5H9"/></svg></button>
+        <button data-turn="roll" data-deg="-90" title="Roll the case 90° clockwise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-5"/><path d="M19.5 3.5v4.5H15"/></svg></button>
+        <span class="vb-sep" aria-hidden="true"></span>
+        <label class="check" title="The occlusal plane, the midline and the front, to orient the scans against"><input id="show-orient-planes" type="checkbox" checked /> Planes</label>
       </div>
 
       <!-- ===================== bottom: steps / timeline ===================== -->
@@ -912,6 +964,7 @@
           </select>
         </label>
         <label class="block">Notes / prescription<textarea id="case-notes" rows="3"></textarea></label>
+        <label class="block">Notes for the doctor <span class="muted small">(shown in the 3D viewer, under Notes)</span><textarea id="case-viewerNotes" rows="3" placeholder="e.g. Bond the attachments on 13 and 23 at the second visit."></textarea></label>
         <h3>Clinical photographs</h3>
         <p class="muted small">The face and intraoral views. They travel with the case and appear in the patient's viewer. Each is scaled to 1600 px and saved as JPEG.</p>
         <div class="row"><label class="btn">Add photographs…<input id="file-photos" type="file" accept="image/*" multiple hidden /></label></div>
@@ -923,32 +976,48 @@
       <div class="modal-box face-box" role="dialog" aria-modal="true" aria-labelledby="face-title">
         <h2 id="face-title">Face analysis <span id="face-photo-name" class="muted"></span><button class="close" id="face-close" aria-label="Close">✕</button></h2>
         <div class="face-layout">
-          <div class="face-stage"><canvas id="face-canvas"></canvas></div>
+          <div class="face-stage"><canvas id="face-canvas"></canvas>
+            <svg id="sm-gizmo" hidden viewBox="-100 -100 200 200" width="200" height="200" aria-label="Handles to place the cast">
+              <circle class="gz-ring" r="78" data-gz="roll"><title>Drag round to roll the cast</title></circle>
+              <path class="gz-arrow" data-gz="up" d="M0 -62 L11 -44 L4 -44 L4 -24 L-4 -24 L-4 -44 L-11 -44 Z"><title>Up</title></path>
+              <path class="gz-arrow" data-gz="down" d="M0 62 L11 44 L4 44 L4 24 L-4 24 L-4 44 L-11 44 Z"><title>Down</title></path>
+              <path class="gz-arrow" data-gz="left" d="M-62 0 L-44 11 L-44 4 L-24 4 L-24 -4 L-44 -4 L-44 -11 Z"><title>Left</title></path>
+              <path class="gz-arrow" data-gz="right" d="M62 0 L44 11 L44 4 L24 4 L24 -4 L44 -4 L44 -11 Z"><title>Right</title></path>
+              <circle class="gz-centre" r="11" data-gz="move"><title>Drag to move the cast</title></circle>
+              <g data-gz="turn"><circle class="gz-knob" cx="78" cy="0" r="10" /><text x="78" y="4">↔</text><title>Drag sideways to turn the cast left or right</title></g>
+              <g data-gz="tip"><circle class="gz-knob" cx="0" cy="-78" r="10" /><text x="0" y="-74">↕</text><title>Drag up or down to tip the cast</title></g>
+              <g data-gz="bigger"><circle class="gz-knob" cx="55" cy="55" r="10" /><text x="55" y="59">+</text><title>Bigger</title></g>
+              <g data-gz="smaller"><circle class="gz-knob" cx="-55" cy="55" r="10" /><text x="-55" y="59">−</text><title>Smaller</title></g>
+            </svg></div>
           <div class="face-side">
             <div class="row seg face-modes" id="face-modes">
               <button data-fmode="face" class="active" title="Points and measurements of the face and the smile">Face analysis</button>
               <button data-fmode="cast" title="The cast put on the photograph: the planned teeth in the patient's own smile">Cast on photo</button>
             </div>
             <div id="face-cast" hidden>
-              <div class="row"><button id="sm-fit" class="primary" title="Find where the camera was from the teeth on the photograph (and the teal points, if placed)">Fit the cast</button><button id="sm-whole">Whole photograph</button></div>
-              <label class="block small" title="The retracted frontal photograph shows every tooth: the cast is fitted on it first, then the same teeth are looked for on the smile">Intraoral photograph <select id="sm-intra"></select></label>
-              <p id="sm-status" class="muted small"></p>
-              <div class="row seg" id="sm-modes">
-                <button data-smode="simulate" class="active" title="The planned teeth in place of the patient's">Plan</button>
-                <button data-smode="check" title="The cast's outline over the photograph: where it misses, the fit is wrong">Check fit</button>
-                <button data-smode="photo" title="The photograph as it was taken, without the plan">Original</button>
-              </div>
-              <div class="row sm-look"><span class="muted small">Teeth</span><div class="seg">
-                <button data-slook="cast" title="The photograph's teeth taken away and the planned cast drawn in their place: no two sets of teeth over each other">The cast</button>
-                <button data-slook="photo" title="The patient's own teeth from the photograph, moved as planned">From the photograph</button>
-              </div></div>
-              <div class="sm-stage">
-                <div class="row"><button id="sm-before">Before</button><button id="sm-play" title="Play the aligners">▶</button><button id="sm-after">After</button><span id="sm-stage-label" class="muted small"></span></div>
+              <p id="sm-status" class="sm-status"></p>
+              <div class="sm-stage sm-main">
+                <div class="row sm-big"><button id="sm-before" title="The teeth as they are now">Before</button><button id="sm-play" title="Play the aligners one after the other">▶</button><button id="sm-after" title="The teeth at the end of the plan">After</button></div>
                 <input id="sm-stage" type="range" min="0" max="0" step="1" value="0" />
+                <span id="sm-stage-label" class="muted small"></span>
               </div>
-              <label class="block small">Plan visibility <input id="sm-strength" type="range" min="0" max="100" value="100" /></label>
-              <p class="muted small">Drag to move the cast, Shift-drag to turn it, Alt-drag to roll it, scroll to size it. Points placed on the teeth in Face analysis are used by the fit.</p>
-              <p class="muted small">For showing the plan to the patient: a photograph has no depth, so this is a picture of the plan, not a measurement.</p>
+              <label class="block small sm-see" title="Fade the photograph to see the whole cast, both arches and behind the lips, as the teeth move">See through the lips <input id="sm-photo" type="range" min="0" max="100" value="100" /></label>
+              <details class="drawer" id="sm-adjust"><summary>Adjust the fit</summary>
+                <div class="row"><button id="sm-fit" class="primary-inline" title="Find where the camera was from the teeth on the photograph (and the teal points, if placed)">Fit again</button><button id="sm-handles" title="Arrows and circles on the cast, to put it where you want by hand">Move by hand</button><button id="sm-whole" title="Zoom out to the whole photograph">Whole photograph</button></div>
+                <div class="row seg" id="sm-modes">
+                  <button data-smode="simulate" class="active" title="The planned teeth in place of the patient's">Plan</button>
+                  <button data-smode="check" title="The cast's outline over the photograph: where it misses, the fit is wrong">Check fit</button>
+                  <button data-smode="photo" title="The photograph as it was taken, without the plan">Original</button>
+                </div>
+                <div class="row sm-look"><span class="muted small">Teeth</span><div class="seg">
+                  <button data-slook="cast" title="The photograph's teeth taken away and the planned cast drawn in their place: no two sets of teeth over each other">The cast</button>
+                  <button data-slook="photo" title="The patient's own teeth from the photograph, moved as planned">From the photograph</button>
+                </div></div>
+                <label class="block small" title="Fade the cast to see the photograph's own teeth under it">Cast <input id="sm-strength" type="range" min="0" max="100" value="100" /></label>
+                <label class="block small" title="The retracted frontal photograph shows every tooth: the cast is fitted on it first, then the same teeth are looked for on the smile">Intraoral photograph <select id="sm-intra"></select></label>
+                <p class="muted small">Move by hand: drag the cast to move it, Shift-drag turns it, scroll sizes it. Points placed on the teeth in Face analysis are used by Fit again.</p>
+              </details>
+              <p class="muted small">A picture of the plan for the patient, not a measurement.</p>
             </div>
             <div id="face-analysis">
             <div class="row seg" id="face-views">
@@ -971,11 +1040,13 @@
       <div class="modal-box wide">
         <h2>Settings <button class="close" id="settings-close">✕</button></h2>
         <div class="tabs settings-tabs">
-          <button data-settab="staging" class="active">Staging</button>
+          <button data-settab="display" class="active">Display</button>
+          <button data-settab="staging">Staging</button>
           <button data-settab="contacts">Contacts &amp; IPR</button>
           <button data-settab="overcorrection">Overcorrection</button>
           <button data-settab="shortcuts">Shortcuts</button>
           <button data-settab="clinic">Clinic</button>
+          <button data-settab="sharing">Sharing &amp; AI</button>
           <button data-settab="learning">Learning</button>
           <button data-settab="about">About</button>
         </div>
@@ -983,23 +1054,42 @@
           <h3>DPA Software</h3>
           <p>Clear aligner planning and design. <span id="about-version" class="muted"></span></p>
           <div class="row" id="about-update-row" hidden><button id="btn-check-update">Check for updates</button><span class="muted small" id="about-update-note"></span></div>
-          <p class="muted small">Cases, the aligners made and what the program has learned are kept on this computer only; nothing is sent anywhere, except a report comment you choose to rephrase with AI. Use Save file for a backup of a case.</p>
+          <p class="muted small">Cases, the aligners made and what the program has learned are kept on this computer only. Nothing about a patient leaves it unless you choose to send it: the progress-report texts you rephrase with AI, or a viewer you send as a link. The licence check sends only the licence and this computer's own anonymous code. Use Save file for a backup of a case.</p>
           <p class="muted small">This program is a planning and design tool. It is not a certified medical device: check every plan and every aligner before it is used on a patient.</p>
         </section>
-        <section data-setpanel="clinic" hidden>
-          <div class="muted small">Appearance</div>
+        <section data-setpanel="display">
+          <div class="muted small">Theme</div>
           <div class="row"><button data-theme-pick="light" class="active">Light</button><button data-theme-pick="dark">Dark</button></div>
+          <div class="muted small">Interface size</div>
+          <div class="row"><button data-ui-pick="normal">Normal</button><button data-ui-pick="large" class="active">Large</button><button data-ui-pick="xlarge">Extra large</button></div>
+          <div class="muted small">Background behind the model</div>
+          <div class="row bg-swatches" id="bg-swatches">
+            <button data-bg="" class="bg-auto active" title="The theme's own soft gradient">Auto</button>
+            <button data-bg="#ffffff" title="White"></button>
+            <button data-bg="#efe9df" title="Warm paper"></button>
+            <button data-bg="#dbe5ee" title="Cool blue-grey"></button>
+            <button data-bg="#c9d1d8" title="Light grey"></button>
+            <button data-bg="#80878f" title="Mid grey"></button>
+            <button data-bg="#3b4450" title="Slate"></button>
+            <button data-bg="#172536" title="Navy"></button>
+            <button data-bg="#0e1114" title="Black"></button>
+            <label class="bg-own" title="Any colour you like"><input id="bg-custom" type="color" value="#9fb4c4" /></label>
+          </div>
           <label class="check" title="Orbit keeps the arches upright and zooms toward the pointer; trackball lets the model tumble freely."><input id="nav-trackball" type="checkbox" /> Free-tumble navigation (trackball) instead of orbit</label>
+        </section>
+        <section data-setpanel="clinic" hidden>
           <label class="block">Clinic name
             <input id="clinic-name" type="text" placeholder="DPA · Direct Printed Aligners" />
           </label>
           <label class="block">Website <input id="clinic-web" type="text" placeholder="www.example.com" /></label>
           <label class="block">Phone <input id="clinic-phone" type="text" placeholder="0100 000 0000" /></label>
           <p class="muted small">Printed on the patient's treatment video and on the reports, beside the logo; the website and phone in the head and foot of the progress report.</p>
-          <h3>AI for comments</h3>
-          <label class="block">AI key (Google Gemini) <input id="ai-key" type="password" placeholder="AIza…" autocomplete="off" /></label>
-          <p class="muted small">Lets <b>Rephrase with AI</b> in the progress report put your comment into clear English. A free key is made at aistudio.google.com (Get API key). The key stays on this computer. Only the comment you choose to rephrase is sent to Google, with the patient's name taken out; the scans, the plan and the patient's details are never sent.</p>
           <div id="clinic-preview" class="clinic-preview"></div>
+        </section>
+        <section data-setpanel="sharing" hidden>
+          <h3 class="first">AI for the progress report</h3>
+          <label class="block">AI key (Google Gemini) <input id="ai-key" type="password" placeholder="AIza…" autocomplete="off" /></label>
+          <p class="muted small">Lets <b>Rephrase all with AI</b> in the progress report put its texts (the summary, the plan, the patient instructions and your comment) into clear English. A free key is made at aistudio.google.com (Get API key). The key stays on this computer. Only those texts are sent to Google, and only when you press the button, with the patient's and the doctor's names taken out; the scans, the plan and the patient's details are never sent.</p>
           <h3>Sending a viewer as a link</h3>
           <p class="muted small">To send a link instead of a file, the viewer has to be put on a web page of the clinic's own. Give a GitHub repository with Pages turned on, and a token that may write to it. Both stay in this browser and are never sent anywhere but GitHub.</p>
           <label class="block">Repository
@@ -1034,16 +1124,16 @@
             <button id="btn-learn-train">Train on the collected cases</button>
             <button id="btn-learn-forget">Delete the collected data</button>
           </div>
-          <label class="check"><input id="learn-auto" type="checkbox" checked title="Once three cases have been finished since the last teaching, the network is taught from them in the background. It is kept only if it reads cases it was not taught no worse than before."> Teach the network from new cases on its own</label>
+          <label class="check"><input id="learn-auto" type="checkbox" checked title="After each finished case (at most once every 20 minutes), the network is taught from your cases in the background. It is kept only if it reads cases it was not taught no worse than before."> Teach the network from new cases on its own</label>
           <label class="check"><input id="learn-collect" type="checkbox" checked /> Collect from each accepted case</label>
           <p class="muted small">The model is used on a new scan only while it beats the plain geometry on cases it was not trained on, so a half-trained one cannot make the segmentation worse.</p>
         </section>
-        <section data-setpanel="staging">
+        <section data-setpanel="staging" hidden>
           <div class="muted small">Max movement per aligner</div>
           <div id="lim-inputs" class="mv-grid three"></div>
-          <div class="row"><button id="btn-lim-reset" title="ArchForm's own: 0.35 mm M/D and B/L · 0.25 mm vertical · 2° tip and torque · 3.35° rotation">Default limits</button></div>
+          <div class="row"><button id="btn-lim-reset" title="The usual limits: 0.35 mm M/D and B/L · 0.25 mm vertical · 2° tip and torque · 3.35° rotation">Default limits</button></div>
           <label class="check"><input id="stage-separate" type="checkbox" /> Stage upper and lower separately</label>
-          <label class="check" title="ArchForm's default. Without roots the centre is estimated from the gingival margin and average root length."><input id="pivot-cr" type="checkbox" checked /> Rotate about estimated centre of resistance</label>
+          <label class="check" title="The usual choice. Without roots the centre is estimated from the gingival margin and average root length."><input id="pivot-cr" type="checkbox" checked /> Rotate about estimated centre of resistance</label>
           <label class="check" title="Gingiva within 7 mm of a crown follows it: the margin moves with its tooth, the papilla stretches between two, the scan edge and a printed base stay still. A geometric approximation, not a tissue simulation."><input id="gum-morph" type="checkbox" checked /> Move the gingiva with the teeth (gum morphing)</label>
           <label class="block">Mode
             <select id="stage-mode">
@@ -1060,7 +1150,7 @@
           <label class="check"><input id="ipr-close" type="checkbox" checked /> ▲▼ move teeth to close the IPR space</label>
         </section>
         <section data-setpanel="shortcuts" hidden>
-          <p class="muted small">As in ArchForm (its "Gamers" movement keys). On a Mac use ⌘ for Ctrl and ⌥ for Alt.</p>
+          <p class="muted small">On a Mac use ⌘ for Ctrl and ⌥ for Alt.</p>
           <table class="shortcuts">
             <tr><th>Tooth movement</th><td>Lingual / Buccal</td><td><kbd>Q / A</kbd></td></tr>
             <tr><th></th><td>Mesial / Distal</td><td><kbd>W / S</kbd></td></tr>
@@ -1113,8 +1203,8 @@
         <label class="block">What the report says <span class="muted small">(words between ** are printed bold)</span><textarea id="rep-summary" rows="4"></textarea></label>
         <label class="block">Step-by-step plan <span class="muted small">(one step a line)</span><textarea id="rep-steps" rows="4"></textarea></label>
         <label class="block">Patient instructions <textarea id="rep-instructions" rows="3"></textarea></label>
-        <label class="block">Your comment <span class="muted small">(optional; write it in any words, Arabic too, and let the AI put it into clear English)</span><textarea id="rep-comment" rows="4" placeholder="e.g. Please check the fit of aligner 10 on 13 and 23."></textarea></label>
-        <div class="row"><button id="btn-rep-ai" title="Rewrites your comment in clear, polite English. Only the comment is sent, without the patient's name.">Rephrase with AI</button><button id="btn-rep-undo" hidden>Undo</button><span id="rep-ai-note" class="muted small"></span></div>
+        <label class="block">Your comment <span class="muted small">(optional; write it in any words, Arabic too: Rephrase all with AI puts every text into clear English)</span><textarea id="rep-comment" rows="4" placeholder="e.g. Please check the fit of aligner 10 on 13 and 23."></textarea></label>
+        <div class="row ai-row"><button id="btn-rep-ai" title="Rewrites every text of the report above in clear, polite English: what it says, the plan, the instructions and your comment. Only these texts are sent, without the patient's name.">Rephrase all with AI</button><button id="btn-rep-undo" hidden>Undo</button><span id="rep-ai-note" class="muted small"></span></div>
         <label class="check"><input id="rep-pictures" type="checkbox" checked /> Pictures: the plan, the scan and the start laid over each other</label>
         <label class="check"><input id="rep-teeth" type="checkbox" /> Tooth-by-tooth readings on a last page</label>
         <div class="row"><button id="btn-rep-save" class="primary-inline">OK – Export the report</button><button id="btn-rep-cancel">Cancel</button></div>
